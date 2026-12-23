@@ -15,7 +15,7 @@ window.TREASURE_CONFIG = {
 
   intro: {
     title: "Buon Natale Laurix!",
-    subtitle: "Un cambio di programma dell'ultimo minuto ha impedito al tuo regalo di essere qui oggi... Risolvi questi 5 piccoli enigmi per scoprire dove si trova.",
+    subtitle: "Un cambio di programma dell'ultimo minuto ha impedito al tuo regalo di essere qui con noi... Risolvi questi 5 piccoli enigmi per scoprire dove si trova.",
     image: "assets/intro.jpg",
     buttonText: "🎄 Inizia la Caccia al Regalo 🎄"
   },
@@ -33,7 +33,7 @@ window.TREASURE_CONFIG = {
     image: "assets/indizio2.jpg",
     // Puoi usare sia emoji che percorsi immagine (es. "assets/memory1.jpg", .png, .webp)
     cards: ["🎄", "🎁", "⭐", "❄️", "🔔", "🦌"],
-    clueCaption: "Ottimo lavoro! Ecco un altro pezzetto del mistero."
+    clueCaption: "Ottimo lavoro! Hai capito in che stanza porta l'indizio?"
   },
 
   stage3_simon: {
@@ -41,25 +41,25 @@ window.TREASURE_CONFIG = {
     instruction: "Osserva la sequenza delle lucine e ripetila nell'ordine giusto!",
     image: "assets/indizio3.jpg",
     rounds: [3, 4, 5],       // Lunghezza sequenza per ogni giro (3 giri totali)
-    clueCaption: "Ottimo ritmo! Le lucine hanno sbloccato il terzo indizio."
+    clueCaption: "Brava! Se hai capito di cosa si tratta dimostralo nel prossimo enigma!"
   },
 
   stage4_zoom: {
     title: "Enigma 4: Aguzza la vista",
-    instruction: "Che cos'è questo dettaglio? Scrivi la risposta per allargare l'inquadratura.",
+    instruction: "A che oggetto appartine questo dettaglio? Scrivi la risposta per allargare l'inquadratura.",
     image: "assets/indizio4.jpg",
-    zoomScale: 3.5,          // Fattore di ingrandimento iniziale
-    zoomOrigin: "50% 50%",   // Punto focale dello zoom (es. "30% 70%")
-    acceptedAnswers: ["albero", "abete", "natale", "albero di natale"], // Case-insensitive e senza accenti
-    hint: "È qualcosa che sta in salotto solo a dicembre...",
-    clueCaption: "Esatto! Ora l'inquadratura è molto più chiara."
+    zoomScale: 4,          // Fattore di ingrandimento iniziale
+    zoomOrigin: "75% 41%",   // Punto focale dello zoom (centrato sulla serratura)
+    acceptedAnswers: ["Armadio", "Schedario", "Armadio Garage", "Coso del Garage"], // Case-insensitive e senza accenti
+    hint: "Ozzy l'ha indovinato subito...",
+    clueCaption: "🎁 Esatto! 🎁"
   },
 
   stage5_scratch: {
-    title: "Ultimo passo: Gratta la neve",
-    instruction: "Strofina lo schermo con il dito per scoprire il nascondiglio finale.",
+    title: "Quindi dove devi cercare quando torni a casa?",
+    instruction: "Gratta per essere sicura",
     image: "assets/indizio5.jpg",
-    finalTitle: "Buon Natale! 🎄",
-    finalMessage: "Hai trovato l'ultimo indizio: corri a prendere il tuo regalo!"
+    finalTitle: "Buon Natale Morini!! 😘 ♥️ 🎄",
+    finalMessage: "Io e Ozzy ti vogliamo bene e siamo curiosi di vedere la tua faccia quando lo scarterai 😁"
   }
 };

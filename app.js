@@ -569,7 +569,7 @@
   function updateProgressUI(stage) {
     if (stage === 0) {
       el.progressWrap.hidden = true;
-      el.headerStatus.textContent = "Caccia di Natale";
+      el.headerStatus.textContent = "Natale 2026";
       return;
     }
 
@@ -610,6 +610,7 @@
     if (stage === 4) initStage4Zoom();
     if (stage === 5) initStage5Scratch();
 
+    syncMusicDucking();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1040,17 +1041,36 @@
     const ctx = ensureAudioCtx();
     if (!ctx) return;
     try {
+      const now = ctx.currentTime;
+      const isError = type === "sawtooth";
+
+      // Oscillatore principale più presente e nitido rispetto alla musica di sottofondo
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type || "triangle";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(isError ? 0.34 : 0.48, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + durationSec + 0.02);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.03);
+
+      // Leggera armonica brillante (solo per i campanelli delle lucine)
+      if (!isError) {
+        const overtone = ctx.createOscillator();
+        const overGain = ctx.createGain();
+        overtone.type = "sine";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+        overGain.gain.setValueAtTime(0.0001, now);
+        overGain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.12, durationSec * 0.72));
+        overtone.connect(overGain);
+        overGain.connect(ctx.destination);
+        overtone.start(now);
+        overtone.stop(now + durationSec + 0.03);
+      }
     } catch (_) {}
   }
 
@@ -1172,6 +1192,7 @@
             state.stage3.solved = true;
             unlockClue(3);
             updateProgressUI(3);
+            syncMusicDucking();
             showStage3SimonReveal(CONFIG.stage3_simon);
             launchConfetti(52);
           }, 950);
@@ -1271,6 +1292,22 @@
     }
   }
 
+  function computeCenteredZoomTransform(zoomScale, originStr) {
+    const scale = Math.max(1, Number(zoomScale) || 3.5);
+    const parts = String(originStr || "50% 50%").trim().split(/\s+/);
+    const parsePct = (val) => {
+      const n = parseFloat(val);
+      return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50;
+    };
+    const px = parsePct(parts[0]);
+    const py = parsePct(parts[1]);
+    const maxShift = Math.max(0, 50 - 50 / scale);
+    const clamp = (v, lim) => Math.min(lim, Math.max(-lim, v));
+    const tx = clamp(50 - px, maxShift);
+    const ty = clamp(50 - py, maxShift);
+    return `scale(${scale}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+  }
+
   function initStage4Zoom() {
     const cfg = CONFIG.stage4_zoom;
     el.s4Title.textContent = cfg.title;
@@ -1284,19 +1321,19 @@
     const zoomScale = Number(cfg.zoomScale) || 3.5;
 
     el.s4Img.classList.remove("is-zooming-out");
-    el.s4Img.style.transformOrigin = origin;
+    el.s4Img.style.transformOrigin = "50% 50%";
 
     resolveStageImage(4, cfg.image, (meta) => {
       el.s4Img.src = meta.src;
     });
 
     if (state.stage4.solved) {
-      el.s4Img.style.transform = "scale(1)";
+      el.s4Img.style.transform = "scale(1) translate(0%, 0%)";
       el.s4Form.hidden = true;
       el.s4HintArea.hidden = true;
       el.s4Reveal.hidden = false;
     } else {
-      el.s4Img.style.transform = `scale(${zoomScale})`;
+      el.s4Img.style.transform = computeCenteredZoomTransform(zoomScale, origin);
       el.s4Form.hidden = false;
       el.s4Reveal.hidden = true;
       applyStage4HintUI();
@@ -1326,10 +1363,10 @@
       el.s4Form.hidden = true;
       el.s4HintArea.hidden = true;
 
-      // Ritorno fluido a scale(1)
+      // Ritorno fluido a scale(1) e centro
       el.s4Img.classList.add("is-zooming-out");
       requestAnimationFrame(() => {
-        el.s4Img.style.transform = "scale(1)";
+        el.s4Img.style.transform = "scale(1) translate(0%, 0%)";
       });
 
       unlockClue(4);
@@ -1875,6 +1912,7 @@
     el.simonSoundBtn.addEventListener("click", () => {
       simonSoundOn = !simonSoundOn;
       updateSimonSoundUI();
+      syncMusicDucking();
     });
     el.simonStartBtn.addEventListener("click", () => {
       if (simonIsPlaying || state.stage3.solved) return;
@@ -1968,7 +2006,51 @@
   const musicCfg = CONFIG.music || {};
   const musicBtn = document.getElementById("music-btn");
   const bgMusic = document.getElementById("bg-music");
+  const BASE_MUSIC_VOLUME = typeof musicCfg.volume === "number" ? musicCfg.volume : 0.65;
+  const SIMON_DUCK_VOLUME = Math.min(BASE_MUSIC_VOLUME, 0.12);
   let wantMusicPlaying = false;
+  let musicFadeRaf = null;
+
+  function fadeMusicVolume(targetVol, durationMs) {
+    if (!bgMusic) return;
+    if (musicFadeRaf) {
+      cancelAnimationFrame(musicFadeRaf);
+      musicFadeRaf = null;
+    }
+    try {
+      const startVol = bgMusic.volume;
+      const clampedTarget = Math.min(1, Math.max(0, targetVol));
+      if (Math.abs(startVol - clampedTarget) < 0.01) {
+        bgMusic.volume = clampedTarget;
+        return;
+      }
+      const startTime = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - startTime) / durationMs);
+        try {
+          bgMusic.volume = startVol + (clampedTarget - startVol) * t;
+        } catch (_) {
+          musicFadeRaf = null;
+          return;
+        }
+        if (t < 1) {
+          musicFadeRaf = requestAnimationFrame(step);
+        } else {
+          musicFadeRaf = null;
+        }
+      };
+      musicFadeRaf = requestAnimationFrame(step);
+    } catch (_) {
+      // Su alcuni browser mobile volume è gestito solo dai tasti fisici
+    }
+  }
+
+  function syncMusicDucking() {
+    if (!bgMusic) return;
+    const shouldDuck = state.currentStage === 3 && !state.stage3.solved && simonSoundOn;
+    const target = shouldDuck ? SIMON_DUCK_VOLUME : BASE_MUSIC_VOLUME;
+    fadeMusicVolume(target, 420);
+  }
 
   function updateMusicButtonUI() {
     if (!musicBtn) return;
@@ -1984,6 +2066,7 @@
     if (!musicCfg.enabled || !musicCfg.src || !bgMusic) return;
     wantMusicPlaying = true;
     updateMusicButtonUI();
+    syncMusicDucking();
     bgMusic.play().catch(() => {
       // Il browser ha bloccato la riproduzione (o file non ancora presente)
       wantMusicPlaying = false;
@@ -2009,7 +2092,7 @@
       return;
     }
     bgMusic.src = musicCfg.src;
-    bgMusic.volume = typeof musicCfg.volume === "number" ? musicCfg.volume : 0.65;
+    bgMusic.volume = BASE_MUSIC_VOLUME;
     updateMusicButtonUI();
     musicBtn.addEventListener("click", toggleBackgroundMusic);
     el.startBtn.addEventListener("click", startBackgroundMusic);
