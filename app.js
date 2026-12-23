@@ -1,5 +1,5 @@
 /* ==========================================================================
-   app.js — Motore SPA, persistenza localStorage, fallback SVG e 4 puzzle
+   app.js — Motore SPA, persistenza localStorage, fallback SVG e 5 puzzle
    Zero dipendenze esterne · Funziona sia su http(s):// che via file://
    ========================================================================== */
 
@@ -7,8 +7,11 @@
   "use strict";
 
   const CONFIG = window.TREASURE_CONFIG || {};
-  const STORAGE_KEY = "natale_caccia_tesoro_v1";
+  const STORAGE_KEY = "natale_caccia_tesoro_v2";
+  const TOTAL_STAGES = 5;
   const MEMORY_SYMBOLS = ["🎄", "🎁", "⭐", "❄️", "🔔", "🦌"];
+  const SIMON_DEFAULT_ROUNDS = [3, 4, 5];
+  const SIMON_FREQS = [523.25, 659.25, 783.99, 1046.5]; // Do5, Mi5, Sol5, Do6
   const SCRATCH_THRESHOLD = 0.62; // Soglia 60–65%
   const SWAP_HINT_MOVES = 8;
   const SWAP_HINT_SECONDS = 20;
@@ -144,6 +147,48 @@
     }
 
     if (stageNum === 3) {
+      // Arco di castello notturno illuminato da lucine colorate (Simon)
+      return toSvgDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+          <defs>
+            <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#070a14"/>
+              <stop offset="100%" stop-color="#172342"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="800" fill="url(#sky3)"/>
+          <!-- Stelle pixel -->
+          <rect x="120" y="110" width="12" height="12" fill="#fff"/>
+          <rect x="650" y="130" width="14" height="14" fill="#ffd248"/>
+          <rect x="240" y="180" width="10" height="10" fill="#ffd248"/>
+          <rect x="540" y="95" width="10" height="10" fill="#fff"/>
+          <!-- Filo lucine -->
+          <path d="M40 240 Q220 340 400 250 T760 240" fill="none" stroke="#a8aaa7" stroke-width="5"/>
+          <circle cx="135" cy="285" r="24" fill="#d92d17"/>
+          <circle cx="135" cy="285" r="36" fill="#ff5a45" opacity="0.28"/>
+          <circle cx="275" cy="292" r="24" fill="#ffd248"/>
+          <circle cx="275" cy="292" r="36" fill="#ffd248" opacity="0.28"/>
+          <circle cx="425" cy="248" r="24" fill="#427ce8"/>
+          <circle cx="425" cy="248" r="36" fill="#427ce8" opacity="0.32"/>
+          <circle cx="575" cy="272" r="24" fill="#317a33"/>
+          <circle cx="575" cy="272" r="36" fill="#52c755" opacity="0.28"/>
+          <circle cx="700" cy="260" r="22" fill="#ffd248"/>
+          <!-- Arco castello stilizzato -->
+          <rect x="110" y="380" width="580" height="320" rx="18" fill="#6f747d"/>
+          <rect x="110" y="352" width="110" height="60" rx="6" fill="#8b9099"/>
+          <rect x="345" y="352" width="110" height="60" rx="6" fill="#8b9099"/>
+          <rect x="580" y="352" width="110" height="60" rx="6" fill="#8b9099"/>
+          <path d="M295 700 V540 A105 105 0 0 1 505 540 V700 Z" fill="#101524"/>
+          <circle cx="400" cy="520" r="36" fill="#ffd248" opacity="0.25"/>
+          <text x="400" y="534" text-anchor="middle" font-family="Georgia, serif" font-size="44" fill="#ffd248">★</text>
+          <!-- Etichetta discreta segnaposto -->
+          <rect x="210" y="726" width="380" height="42" rx="21" fill="rgba(4,5,8,0.78)" stroke="#ffd248" stroke-opacity="0.55"/>
+          <text x="400" y="753" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="600" fill="#ffd248">Segnaposto · assets/indizio3.jpg</text>
+        </svg>
+      `);
+    }
+
+    if (stageNum === 4) {
       // Salotto con albero di Natale ben centrato su (50%, 50%) per la risposta "albero"
       return toSvgDataUri(`
         <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
@@ -194,12 +239,12 @@
           <rect x="502" y="616" width="16" height="62" fill="#c0392b"/>
           <!-- Etichetta discreta segnaposto -->
           <rect x="210" y="726" width="380" height="42" rx="21" fill="rgba(11,26,22,0.72)" stroke="#d4af37" stroke-opacity="0.45"/>
-          <text x="400" y="753" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="600" fill="#f5e6b3">Segnaposto · assets/indizio3.jpg</text>
+          <text x="400" y="753" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="600" fill="#f5e6b3">Segnaposto · assets/indizio4.jpg</text>
         </svg>
       `);
     }
 
-    // Indizio 4: Pacco regalo dorato finale
+    // Indizio 5: Pacco regalo dorato finale
     return toSvgDataUri(`
       <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
         <defs>
@@ -236,7 +281,7 @@
         <text x="400" y="680" text-anchor="middle" font-family="Georgia, serif" font-size="38" font-weight="700" fill="#f5e6b3">Sorpresa!</text>
         <!-- Etichetta discreta segnaposto -->
         <rect x="210" y="726" width="380" height="42" rx="21" fill="rgba(11,26,22,0.72)" stroke="#d4af37" stroke-opacity="0.45"/>
-        <text x="400" y="753" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="600" fill="#f5e6b3">Segnaposto · assets/indizio4.jpg</text>
+        <text x="400" y="753" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="600" fill="#f5e6b3">Segnaposto · assets/indizio5.jpg</text>
       </svg>
     `);
   }
@@ -303,11 +348,14 @@
         solved: false
       },
       stage3: {
+        solved: false
+      },
+      stage4: {
         wrongAttempts: 0,
         hintShown: false,
         solved: false
       },
-      stage4: {
+      stage5: {
         solved: false
       }
     };
@@ -320,12 +368,17 @@
       const parsed = JSON.parse(raw);
       const base = createDefaultState();
       return {
-        currentStage: Number.isInteger(parsed.currentStage) ? Math.min(4, Math.max(0, parsed.currentStage)) : 0,
-        unlockedClues: Array.isArray(parsed.unlockedClues) ? parsed.unlockedClues.filter((n) => n >= 1 && n <= 4) : [],
+        currentStage: Number.isInteger(parsed.currentStage)
+          ? Math.min(TOTAL_STAGES, Math.max(0, parsed.currentStage))
+          : 0,
+        unlockedClues: Array.isArray(parsed.unlockedClues)
+          ? parsed.unlockedClues.filter((n) => n >= 1 && n <= TOTAL_STAGES)
+          : [],
         stage1: Object.assign(base.stage1, parsed.stage1 || {}),
         stage2: Object.assign(base.stage2, parsed.stage2 || {}),
         stage3: Object.assign(base.stage3, parsed.stage3 || {}),
-        stage4: Object.assign(base.stage4, parsed.stage4 || {})
+        stage4: Object.assign(base.stage4, parsed.stage4 || {}),
+        stage5: Object.assign(base.stage5, parsed.stage5 || {})
       };
     } catch (_) {
       return createDefaultState();
@@ -379,7 +432,8 @@
       1: document.getElementById("view-stage1"),
       2: document.getElementById("view-stage2"),
       3: document.getElementById("view-stage3"),
-      4: document.getElementById("view-stage4")
+      4: document.getElementById("view-stage4"),
+      5: document.getElementById("view-stage5")
     },
 
     // Intro
@@ -408,6 +462,7 @@
     s2Instruction: document.getElementById("stage2-instruction"),
     memoryToolbar: document.getElementById("memory-toolbar"),
     memoryPairs: document.getElementById("memory-pairs"),
+    memoryTotal: document.getElementById("memory-total"),
     memoryMoves: document.getElementById("memory-moves"),
     memoryGrid: document.getElementById("memory-grid"),
     s2Reveal: document.getElementById("stage2-reveal"),
@@ -415,32 +470,51 @@
     s2Caption: document.getElementById("stage2-caption"),
     s2Next: document.getElementById("stage2-next"),
 
-    // Stage 3
-    s3Title: document.getElementById("stage3-title"),
-    s3Instruction: document.getElementById("stage3-instruction"),
-    zoomViewport: document.getElementById("zoom-viewport"),
-    s3Img: document.getElementById("stage3-img"),
-    s3Form: document.getElementById("stage3-form"),
-    s3Input: document.getElementById("stage3-input"),
-    s3Feedback: document.getElementById("stage3-feedback"),
-    s3HintArea: document.getElementById("stage3-hint-area"),
-    s3HintBtn: document.getElementById("stage3-hint-btn"),
-    s3HintText: document.getElementById("stage3-hint-text"),
-    s3Reveal: document.getElementById("stage3-reveal"),
-    s3Caption: document.getElementById("stage3-caption"),
-    s3Next: document.getElementById("stage3-next"),
+    // Stage 3: Simon di Natale
+    s3Title: document.getElementById("stage3-simon-title"),
+    s3Instruction: document.getElementById("stage3-simon-instruction"),
+    simonGameArea: document.getElementById("simon-game-area"),
+    simonRound: document.getElementById("simon-round"),
+    simonTotalRounds: document.getElementById("simon-total-rounds"),
+    simonRoundDots: document.getElementById("simon-round-dots"),
+    simonSoundBtn: document.getElementById("simon-sound-btn"),
+    simonSoundIcon: document.getElementById("simon-sound-icon"),
+    simonSoundLabel: document.getElementById("simon-sound-label"),
+    simonStatus: document.getElementById("simon-status"),
+    simonBoard: document.getElementById("simon-board"),
+    simonPads: document.querySelectorAll(".simon-pad"),
+    simonStartBtn: document.getElementById("simon-start-btn"),
+    s3Reveal: document.getElementById("stage3-simon-reveal"),
+    s3Img: document.getElementById("stage3-simon-img"),
+    s3Caption: document.getElementById("stage3-simon-caption"),
+    s3Next: document.getElementById("stage3-simon-next"),
 
-    // Stage 4
-    s4Title: document.getElementById("stage4-title"),
-    s4Instruction: document.getElementById("stage4-instruction"),
+    // Stage 4: Zoom
+    s4Title: document.getElementById("stage4-zoom-title"),
+    s4Instruction: document.getElementById("stage4-zoom-instruction"),
+    zoomViewport: document.getElementById("zoom-viewport"),
+    s4Img: document.getElementById("stage4-zoom-img"),
+    s4Form: document.getElementById("stage4-zoom-form"),
+    s4Input: document.getElementById("stage4-zoom-input"),
+    s4Feedback: document.getElementById("stage4-zoom-feedback"),
+    s4HintArea: document.getElementById("stage4-zoom-hint-area"),
+    s4HintBtn: document.getElementById("stage4-zoom-hint-btn"),
+    s4HintText: document.getElementById("stage4-zoom-hint-text"),
+    s4Reveal: document.getElementById("stage4-zoom-reveal"),
+    s4Caption: document.getElementById("stage4-zoom-caption"),
+    s4Next: document.getElementById("stage4-zoom-next"),
+
+    // Stage 5: Gratta e Vinci
+    s5Title: document.getElementById("stage5-scratch-title"),
+    s5Instruction: document.getElementById("stage5-scratch-instruction"),
     scratchMeta: document.getElementById("scratch-meta"),
     scratchPercent: document.getElementById("scratch-percent"),
     scratchContainer: document.getElementById("scratch-container"),
-    s4Img: document.getElementById("stage4-img"),
+    s5Img: document.getElementById("stage5-scratch-img"),
     scratchCanvas: document.getElementById("scratch-canvas"),
-    s4Reveal: document.getElementById("stage4-reveal"),
-    s4FinalTitle: document.getElementById("stage4-final-title"),
-    s4FinalMessage: document.getElementById("stage4-final-message"),
+    s5Reveal: document.getElementById("stage5-scratch-reveal"),
+    s5FinalTitle: document.getElementById("stage5-final-title"),
+    s5FinalMessage: document.getElementById("stage5-final-message"),
     openAllCluesBtn: document.getElementById("open-all-clues-btn"),
 
     // Modali
@@ -464,16 +538,32 @@
    * ------------------------------------------------------------------------ */
   let swapHintTimer = null;
   let swapElapsedSeconds = 0;
+  let simonTimers = [];
+
+  function clearSimonTimers() {
+    simonTimers.forEach((id) => clearTimeout(id));
+    simonTimers = [];
+  }
+
+  function scheduleSimon(fn, ms) {
+    const id = setTimeout(() => {
+      simonTimers = simonTimers.filter((t) => t !== id);
+      fn();
+    }, ms);
+    simonTimers.push(id);
+    return id;
+  }
 
   function stopStageTimers() {
     if (swapHintTimer) {
       clearInterval(swapHintTimer);
       swapHintTimer = null;
     }
+    clearSimonTimers();
   }
 
   function updateArchiveBadge() {
-    el.archiveCount.textContent = `${state.unlockedClues.length}/4`;
+    el.archiveCount.textContent = `${state.unlockedClues.length}/${TOTAL_STAGES}`;
   }
 
   function updateProgressUI(stage) {
@@ -484,9 +574,9 @@
     }
 
     el.progressWrap.hidden = false;
-    el.headerStatus.textContent = `Tappa ${stage} di 4`;
-    el.progressLabel.textContent = `Tappa ${stage} di 4`;
-    const pct = Math.round((stage / 4) * 100);
+    el.headerStatus.textContent = `Tappa ${stage} di ${TOTAL_STAGES}`;
+    el.progressLabel.textContent = `Tappa ${stage} di ${TOTAL_STAGES}`;
+    const pct = Math.round((stage / TOTAL_STAGES) * 100);
     el.progressPercent.textContent = `${pct}%`;
     el.progressFill.style.width = `${pct}%`;
     el.progressBar.setAttribute("aria-valuenow", String(stage));
@@ -516,8 +606,9 @@
 
     if (stage === 1) initStage1();
     if (stage === 2) initStage2();
-    if (stage === 3) initStage3();
-    if (stage === 4) initStage4();
+    if (stage === 3) initStage3Simon();
+    if (stage === 4) initStage4Zoom();
+    if (stage === 5) initStage5Scratch();
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -766,9 +857,24 @@
   let memoryDeck = [];
   let memoryOpenIndices = [];
   let memoryMatchedPairs = 0;
+  let memoryTotalPairs = MEMORY_SYMBOLS.length;
   let memoryMoves = 0;
   let memoryLocked = false;
   let memoryMatchTimer = null;
+
+  function isImageCardValue(val) {
+    if (typeof val !== "string") return false;
+    const trimmed = val.trim();
+    return (
+      trimmed.startsWith("assets/") ||
+      trimmed.startsWith("data:image/") ||
+      /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(trimmed)
+    );
+  }
+
+  function escapeAttr(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
 
   function buildMemoryBackSvg() {
     return `<svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -793,6 +899,7 @@
     el.memoryToolbar.hidden = false;
     el.s2Reveal.hidden = true;
     el.memoryPairs.textContent = String(memoryMatchedPairs);
+    if (el.memoryTotal) el.memoryTotal.textContent = String(memoryTotalPairs);
     el.memoryMoves.textContent = String(memoryMoves);
 
     memoryDeck.forEach((card, index) => {
@@ -801,10 +908,13 @@
       btn.className = "memory-card";
       btn.dataset.index = String(index);
       btn.setAttribute("aria-label", `Carta ${index + 1}`);
+      const frontContent = isImageCardValue(card.symbol)
+        ? `<img class="memory-card-img" src="${escapeAttr(card.symbol)}" alt="" draggable="false">`
+        : card.symbol;
       btn.innerHTML = `
         <span class="memory-card-inner">
           <span class="memory-face memory-back">${buildMemoryBackSvg()}</span>
-          <span class="memory-face memory-front" aria-hidden="true">${card.symbol}</span>
+          <span class="memory-face memory-front" aria-hidden="true">${frontContent}</span>
         </span>
       `;
       btn.addEventListener("click", () => handleMemoryFlip(index, btn));
@@ -841,7 +951,7 @@
       memoryMatchedPairs += 1;
       el.memoryPairs.textContent = String(memoryMatchedPairs);
 
-      if (memoryMatchedPairs === MEMORY_SYMBOLS.length) {
+      if (memoryMatchedPairs === memoryTotalPairs) {
         memoryLocked = true;
         memoryMatchTimer = setTimeout(() => {
           state.stage2.solved = true;
@@ -880,8 +990,12 @@
       return;
     }
 
+    const configuredCards =
+      Array.isArray(cfg.cards) && cfg.cards.length > 0 ? cfg.cards : MEMORY_SYMBOLS;
+    memoryTotalPairs = configuredCards.length;
+
     memoryDeck = shuffleArray(
-      MEMORY_SYMBOLS.concat(MEMORY_SYMBOLS).map((symbol) => ({
+      configuredCards.concat(configuredCards).map((symbol) => ({
         symbol,
         flipped: false,
         matched: false
@@ -898,7 +1012,242 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 9. Tappa 3: Parola Chiave con Foto Zoomata
+   * 9. Tappa 3: Lucine del Castello (Simon di Natale, Web Audio opzionale)
+   * ------------------------------------------------------------------------ */
+  let simonAudioCtx = null;
+  let simonSoundOn = true;
+  let simonRounds = SIMON_DEFAULT_ROUNDS.slice();
+  let simonRoundIndex = 0;
+  let simonSequence = [];
+  let simonUserStep = 0;
+  let simonAcceptingInput = false;
+  let simonIsPlaying = false;
+
+  function ensureAudioCtx() {
+    if (!simonSoundOn) return null;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!simonAudioCtx) simonAudioCtx = new AudioCtx();
+      if (simonAudioCtx.state === "suspended") simonAudioCtx.resume();
+      return simonAudioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playSimonTone(freq, durationSec, type) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + durationSec + 0.02);
+    } catch (_) {}
+  }
+
+  function setSimonStatus(text, toneClass) {
+    el.simonStatus.textContent = text;
+    el.simonStatus.classList.remove("is-turn", "is-error", "is-success");
+    if (toneClass) el.simonStatus.classList.add(toneClass);
+  }
+
+  function setSimonPadsDisabled(disabled) {
+    el.simonPads.forEach((pad) => {
+      pad.disabled = disabled;
+    });
+  }
+
+  function lightSimonPad(padIdx, durationMs) {
+    const pad = el.simonPads[padIdx];
+    if (!pad) return;
+    pad.classList.add("is-lit");
+    playSimonTone(SIMON_FREQS[padIdx] || 523.25, Math.max(0.18, durationMs / 1000), "triangle");
+    scheduleSimon(() => {
+      pad.classList.remove("is-lit");
+    }, durationMs);
+  }
+
+  function clearAllSimonLights() {
+    el.simonPads.forEach((p) => p.classList.remove("is-lit"));
+  }
+
+  function renderSimonRoundDots() {
+    el.simonRound.textContent = String(Math.min(simonRoundIndex + 1, simonRounds.length));
+    el.simonTotalRounds.textContent = String(simonRounds.length);
+    el.simonRoundDots.innerHTML = "";
+    simonRounds.forEach((_, idx) => {
+      const dot = document.createElement("span");
+      dot.className = "simon-round-dot";
+      if (state.stage3.solved || idx < simonRoundIndex) {
+        dot.classList.add("is-done");
+      } else if (idx === simonRoundIndex) {
+        dot.classList.add("is-current");
+      }
+      el.simonRoundDots.appendChild(dot);
+    });
+  }
+
+  function generateSimonSequence(len) {
+    const seq = [];
+    for (let i = 0; i < len; i++) {
+      let next = Math.floor(Math.random() * 4);
+      // Evita troppe ripetizioni consecutive noiose
+      if (i >= 2 && seq[i - 1] === next && seq[i - 2] === next) {
+        next = (next + 1 + Math.floor(Math.random() * 3)) % 4;
+      }
+      seq.push(next);
+    }
+    return seq;
+  }
+
+  function playSimonSequence() {
+    if (state.stage3.solved) return;
+    clearSimonTimers();
+    clearAllSimonLights();
+    ensureAudioCtx();
+    simonIsPlaying = true;
+    simonAcceptingInput = false;
+    simonUserStep = 0;
+    setSimonPadsDisabled(true);
+    el.simonStartBtn.disabled = true;
+    el.simonStartBtn.textContent = "Osserva...";
+    setSimonStatus("Osserva attentamente le lucine...", "");
+
+    const stepDelay = 680;
+    const litDuration = 400;
+
+    simonSequence.forEach((padIdx, i) => {
+      scheduleSimon(() => {
+        lightSimonPad(padIdx, litDuration);
+      }, 360 + i * stepDelay);
+    });
+
+    scheduleSimon(() => {
+      simonIsPlaying = false;
+      simonAcceptingInput = true;
+      setSimonPadsDisabled(false);
+      el.simonStartBtn.disabled = false;
+      el.simonStartBtn.textContent = "Rivedi sequenza";
+      setSimonStatus(`Tocca le ${simonSequence.length} lucine nell'ordine giusto!`, "is-turn");
+    }, 360 + simonSequence.length * stepDelay + 120);
+  }
+
+  function startSimonRound(roundIdx) {
+    simonRoundIndex = roundIdx;
+    const len = simonRounds[roundIdx] || 3;
+    simonSequence = generateSimonSequence(len);
+    renderSimonRoundDots();
+    playSimonSequence();
+  }
+
+  function handleSimonPadTap(padIdx) {
+    if (!simonAcceptingInput || simonIsPlaying || state.stage3.solved) return;
+
+    lightSimonPad(padIdx, 240);
+
+    if (padIdx === simonSequence[simonUserStep]) {
+      simonUserStep += 1;
+
+      if (simonUserStep >= simonSequence.length) {
+        simonAcceptingInput = false;
+        setSimonPadsDisabled(true);
+        el.simonStartBtn.disabled = true;
+
+        if (simonRoundIndex + 1 >= simonRounds.length) {
+          setSimonStatus("Perfetto! Tutte le lucine accese!", "is-success");
+          // Piccolo scintillio celebrativo finale prima della rivelazione
+          [0, 1, 2, 3].forEach((p, idx) => {
+            scheduleSimon(() => lightSimonPad(p, 220), 220 + idx * 120);
+          });
+          scheduleSimon(() => {
+            state.stage3.solved = true;
+            unlockClue(3);
+            updateProgressUI(3);
+            showStage3SimonReveal(CONFIG.stage3_simon);
+            launchConfetti(52);
+          }, 950);
+        } else {
+          setSimonStatus("Ottimo! Prepariamo il prossimo giro...", "is-success");
+          simonRoundIndex += 1;
+          renderSimonRoundDots();
+          scheduleSimon(() => startSimonRound(simonRoundIndex), 920);
+        }
+      }
+    } else {
+      // Errore: vibrazione morbida e riprova lo stesso giro
+      simonAcceptingInput = false;
+      setSimonPadsDisabled(true);
+      playSimonTone(195, 0.34, "sawtooth");
+      setSimonStatus("Ops! Riguarda la sequenza e riprova.", "is-error");
+      el.simonBoard.classList.remove("is-shaking");
+      void el.simonBoard.offsetWidth;
+      el.simonBoard.classList.add("is-shaking");
+      scheduleSimon(() => playSimonSequence(), 1050);
+    }
+  }
+
+  function showStage3SimonReveal(cfg) {
+    el.simonGameArea.hidden = true;
+    el.s3Reveal.hidden = false;
+    resolveStageImage(3, cfg.image, (meta) => {
+      el.s3Img.src = meta.src;
+    });
+  }
+
+  function updateSimonSoundUI() {
+    el.simonSoundBtn.setAttribute("aria-pressed", simonSoundOn ? "true" : "false");
+    el.simonSoundIcon.textContent = simonSoundOn ? "🔊" : "🔇";
+    el.simonSoundLabel.textContent = simonSoundOn ? "Suoni ON" : "Suoni OFF";
+    el.simonSoundBtn.classList.toggle("btn-hint-active", simonSoundOn);
+  }
+
+  function initStage3Simon() {
+    clearSimonTimers();
+    clearAllSimonLights();
+    const cfg = CONFIG.stage3_simon;
+    el.s3Title.textContent = cfg.title;
+    el.s3Instruction.textContent = cfg.instruction;
+    el.s3Caption.textContent = cfg.clueCaption;
+
+    simonRounds = Array.isArray(cfg.rounds) && cfg.rounds.length > 0
+      ? cfg.rounds.map((n) => Math.max(2, Number(n) || 3))
+      : SIMON_DEFAULT_ROUNDS.slice();
+
+    updateSimonSoundUI();
+
+    if (state.stage3.solved) {
+      showStage3SimonReveal(cfg);
+      return;
+    }
+
+    el.simonGameArea.hidden = false;
+    el.s3Reveal.hidden = true;
+    simonRoundIndex = 0;
+    simonSequence = [];
+    simonUserStep = 0;
+    simonAcceptingInput = false;
+    simonIsPlaying = false;
+    renderSimonRoundDots();
+    setSimonPadsDisabled(true);
+    el.simonStartBtn.disabled = false;
+    el.simonStartBtn.textContent = "Avvia sequenza";
+    setSimonStatus("Premi «Avvia sequenza» per iniziare!", "");
+
+    // Pre-carica la foto dell'indizio 3
+    resolveStageImage(3, cfg.image, () => {});
+  }
+
+  /* ------------------------------------------------------------------------
+   * 10. Tappa 4: Parola Chiave con Foto Zoomata
    * ------------------------------------------------------------------------ */
   const WRONG_MESSAGES = [
     "Non ancora! Osserva bene i dettagli e riprova.",
@@ -906,64 +1255,64 @@
     "Ci sei vicino: guarda bene forme e colori!"
   ];
 
-  function applyStage3HintUI() {
-    const cfg = CONFIG.stage3_zoom;
-    if (state.stage3.solved) {
-      el.s3HintArea.hidden = true;
+  function applyStage4HintUI() {
+    const cfg = CONFIG.stage4_zoom;
+    if (state.stage4.solved) {
+      el.s4HintArea.hidden = true;
       return;
     }
-    if (state.stage3.wrongAttempts >= 2 && cfg.hint) {
-      el.s3HintArea.hidden = false;
-      el.s3HintText.textContent = cfg.hint;
-      el.s3HintText.hidden = !state.stage3.hintShown;
-      el.s3HintBtn.hidden = state.stage3.hintShown;
+    if (state.stage4.wrongAttempts >= 2 && cfg.hint) {
+      el.s4HintArea.hidden = false;
+      el.s4HintText.textContent = cfg.hint;
+      el.s4HintText.hidden = !state.stage4.hintShown;
+      el.s4HintBtn.hidden = state.stage4.hintShown;
     } else {
-      el.s3HintArea.hidden = true;
+      el.s4HintArea.hidden = true;
     }
   }
 
-  function initStage3() {
-    const cfg = CONFIG.stage3_zoom;
-    el.s3Title.textContent = cfg.title;
-    el.s3Instruction.textContent = cfg.instruction;
-    el.s3Caption.textContent = cfg.clueCaption;
-    el.s3Feedback.textContent = "";
-    el.s3Input.value = "";
-    el.s3Input.classList.remove("is-shaking");
+  function initStage4Zoom() {
+    const cfg = CONFIG.stage4_zoom;
+    el.s4Title.textContent = cfg.title;
+    el.s4Instruction.textContent = cfg.instruction;
+    el.s4Caption.textContent = cfg.clueCaption;
+    el.s4Feedback.textContent = "";
+    el.s4Input.value = "";
+    el.s4Input.classList.remove("is-shaking");
 
     const origin = cfg.zoomOrigin || "50% 50%";
     const zoomScale = Number(cfg.zoomScale) || 3.5;
 
-    el.s3Img.classList.remove("is-zooming-out");
-    el.s3Img.style.transformOrigin = origin;
+    el.s4Img.classList.remove("is-zooming-out");
+    el.s4Img.style.transformOrigin = origin;
 
-    resolveStageImage(3, cfg.image, (meta) => {
-      el.s3Img.src = meta.src;
+    resolveStageImage(4, cfg.image, (meta) => {
+      el.s4Img.src = meta.src;
     });
 
-    if (state.stage3.solved) {
-      el.s3Img.style.transform = "scale(1)";
-      el.s3Form.hidden = true;
-      el.s3HintArea.hidden = true;
-      el.s3Reveal.hidden = false;
+    if (state.stage4.solved) {
+      el.s4Img.style.transform = "scale(1)";
+      el.s4Form.hidden = true;
+      el.s4HintArea.hidden = true;
+      el.s4Reveal.hidden = false;
     } else {
-      el.s3Img.style.transform = `scale(${zoomScale})`;
-      el.s3Form.hidden = false;
-      el.s3Reveal.hidden = true;
-      applyStage3HintUI();
+      el.s4Img.style.transform = `scale(${zoomScale})`;
+      el.s4Form.hidden = false;
+      el.s4Reveal.hidden = true;
+      applyStage4HintUI();
     }
   }
 
-  function handleStage3Submit(event) {
+  function handleStage4Submit(event) {
     event.preventDefault();
-    if (state.stage3.solved) return;
+    if (state.stage4.solved) return;
 
-    const cfg = CONFIG.stage3_zoom;
-    const guess = normalizeText(el.s3Input.value);
+    const cfg = CONFIG.stage4_zoom;
+    const guess = normalizeText(el.s4Input.value);
 
     if (!guess) {
-      el.s3Feedback.textContent = "Scrivi una parola prima di verificare!";
-      triggerShake(el.s3Input);
+      el.s4Feedback.textContent = "Scrivi una parola prima di verificare!";
+      triggerShake(el.s4Input);
       return;
     }
 
@@ -972,27 +1321,27 @@
       : [];
 
     if (accepted.includes(guess)) {
-      state.stage3.solved = true;
-      el.s3Feedback.textContent = "";
-      el.s3Form.hidden = true;
-      el.s3HintArea.hidden = true;
+      state.stage4.solved = true;
+      el.s4Feedback.textContent = "";
+      el.s4Form.hidden = true;
+      el.s4HintArea.hidden = true;
 
       // Ritorno fluido a scale(1)
-      el.s3Img.classList.add("is-zooming-out");
+      el.s4Img.classList.add("is-zooming-out");
       requestAnimationFrame(() => {
-        el.s3Img.style.transform = "scale(1)";
+        el.s4Img.style.transform = "scale(1)";
       });
 
-      unlockClue(3);
-      updateProgressUI(3);
-      el.s3Reveal.hidden = false;
+      unlockClue(4);
+      updateProgressUI(4);
+      el.s4Reveal.hidden = false;
       launchConfetti(52);
     } else {
-      state.stage3.wrongAttempts += 1;
+      state.stage4.wrongAttempts += 1;
       saveState();
-      el.s3Feedback.textContent = WRONG_MESSAGES[(state.stage3.wrongAttempts - 1) % WRONG_MESSAGES.length];
-      triggerShake(el.s3Input);
-      applyStage3HintUI();
+      el.s4Feedback.textContent = WRONG_MESSAGES[(state.stage4.wrongAttempts - 1) % WRONG_MESSAGES.length];
+      triggerShake(el.s4Input);
+      applyStage4HintUI();
     }
   }
 
@@ -1003,7 +1352,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 10. Tappa 4: Gratta e Vinci Innevato (Canvas PointerEvents + touch-action: none)
+   * 11. Tappa 5: Gratta e Vinci Innevato (Canvas PointerEvents + touch-action: none)
    * ------------------------------------------------------------------------ */
   let scratchCtx = null;
   let scratchDrawing = false;
@@ -1152,7 +1501,7 @@
   }
 
   function checkScratchCompletion(force) {
-    if (!scratchActive || state.stage4.solved) return;
+    if (!scratchActive || state.stage5.solved) return;
     const now = performance.now();
     if (!force && now - scratchLastCheck < 150) return;
     scratchLastCheck = now;
@@ -1162,21 +1511,21 @@
     el.scratchPercent.textContent = `${pct}%`;
 
     if (ratio >= SCRATCH_THRESHOLD) {
-      completeStage4();
+      completeStage5();
     }
   }
 
-  function completeStage4() {
+  function completeStage5() {
     scratchActive = false;
     scratchDrawing = false;
-    state.stage4.solved = true;
-    unlockClue(4);
-    updateProgressUI(4);
+    state.stage5.solved = true;
+    unlockClue(5);
+    updateProgressUI(5);
 
     el.scratchPercent.textContent = "100%";
     el.scratchCanvas.classList.add("is-cleared");
     el.scratchMeta.hidden = true;
-    el.s4Reveal.hidden = false;
+    el.s5Reveal.hidden = false;
 
     launchConfetti(140);
     setTimeout(() => launchConfetti(80), 900);
@@ -1186,7 +1535,7 @@
     const canvas = el.scratchCanvas;
 
     canvas.addEventListener("pointerdown", (e) => {
-      if (!scratchActive || state.stage4.solved) return;
+      if (!scratchActive || state.stage5.solved) return;
       e.preventDefault();
       scratchDrawing = true;
       try {
@@ -1199,7 +1548,7 @@
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!scratchDrawing || !scratchActive || state.stage4.solved) return;
+      if (!scratchDrawing || !scratchActive || state.stage5.solved) return;
       e.preventDefault();
       const pt = getCanvasPoint(e);
       eraseAtPoint(scratchLastPoint, pt);
@@ -1218,52 +1567,53 @@
     canvas.addEventListener("pointercancel", endStroke);
   }
 
-  function initStage4() {
-    const cfg = CONFIG.stage4_scratch;
-    el.s4Title.textContent = cfg.title;
-    el.s4Instruction.textContent = cfg.instruction;
-    el.s4FinalTitle.textContent = cfg.finalTitle;
-    el.s4FinalMessage.textContent = cfg.finalMessage;
+  function initStage5Scratch() {
+    const cfg = CONFIG.stage5_scratch;
+    el.s5Title.textContent = cfg.title;
+    el.s5Instruction.textContent = cfg.instruction;
+    el.s5FinalTitle.textContent = cfg.finalTitle;
+    el.s5FinalMessage.textContent = cfg.finalMessage;
 
-    resolveStageImage(4, cfg.image, (meta) => {
+    resolveStageImage(5, cfg.image, (meta) => {
       let handled = false;
       const onReady = () => {
         if (handled) return;
         handled = true;
-        if (state.stage4.solved) {
+        if (state.stage5.solved) {
           el.scratchCanvas.classList.add("is-cleared");
           el.scratchMeta.hidden = true;
-          el.s4Reveal.hidden = false;
+          el.s5Reveal.hidden = false;
           scratchActive = false;
         } else {
           el.scratchMeta.hidden = false;
-          el.s4Reveal.hidden = true;
+          el.s5Reveal.hidden = true;
           lastScratchWidth = 0;
           requestAnimationFrame(setupScratchCanvas);
         }
       };
 
-      el.s4Img.onload = onReady;
-      el.s4Img.src = meta.src;
-      if (el.s4Img.complete && el.s4Img.naturalWidth > 0) {
+      el.s5Img.onload = onReady;
+      el.s5Img.src = meta.src;
+      if (el.s5Img.complete && el.s5Img.naturalWidth > 0) {
         onReady();
       }
     });
   }
 
   /* ------------------------------------------------------------------------
-   * 11. Modale Archivio Indizi & Modale Reset
+   * 12. Modale Archivio Indizi & Modale Reset
    * ------------------------------------------------------------------------ */
   function openArchiveModal() {
     const count = state.unlockedClues.length;
-    el.archiveModalSub.textContent = `${count} su 4 scoperti`;
+    el.archiveModalSub.textContent = `${count} su ${TOTAL_STAGES} scoperti`;
     el.archiveList.innerHTML = "";
 
     const entries = [
       { num: 1, title: "Indizio 1 · Puzzle", image: CONFIG.stage1_swap.image, caption: CONFIG.stage1_swap.clueCaption },
       { num: 2, title: "Indizio 2 · Memory", image: CONFIG.stage2_memory.image, caption: CONFIG.stage2_memory.clueCaption },
-      { num: 3, title: "Indizio 3 · Zoom", image: CONFIG.stage3_zoom.image, caption: CONFIG.stage3_zoom.clueCaption },
-      { num: 4, title: "Indizio 4 · Finale", image: CONFIG.stage4_scratch.image, caption: CONFIG.stage4_scratch.finalMessage }
+      { num: 3, title: "Indizio 3 · Lucine", image: CONFIG.stage3_simon.image, caption: CONFIG.stage3_simon.clueCaption },
+      { num: 4, title: "Indizio 4 · Zoom", image: CONFIG.stage4_zoom.image, caption: CONFIG.stage4_zoom.clueCaption },
+      { num: 5, title: "Indizio 5 · Finale", image: CONFIG.stage5_scratch.image, caption: CONFIG.stage5_scratch.finalMessage }
     ];
 
     entries.forEach((entry) => {
@@ -1520,13 +1870,38 @@
     el.swapHintBtn.addEventListener("click", triggerSwapHint);
     el.s1Next.addEventListener("click", () => goToStage(2));
     el.s2Next.addEventListener("click", () => goToStage(3));
-    el.s3Form.addEventListener("submit", handleStage3Submit);
-    el.s3HintBtn.addEventListener("click", () => {
-      state.stage3.hintShown = true;
-      saveState();
-      applyStage3HintUI();
+
+    // Stage 3: Simon di Natale
+    el.simonSoundBtn.addEventListener("click", () => {
+      simonSoundOn = !simonSoundOn;
+      updateSimonSoundUI();
+    });
+    el.simonStartBtn.addEventListener("click", () => {
+      if (simonIsPlaying || state.stage3.solved) return;
+      if (simonSequence.length === 0) {
+        startSimonRound(simonRoundIndex);
+      } else {
+        playSimonSequence();
+      }
+    });
+    el.simonPads.forEach((pad) => {
+      pad.addEventListener("click", () => {
+        const idx = Number(pad.getAttribute("data-pad"));
+        handleSimonPadTap(idx);
+      });
     });
     el.s3Next.addEventListener("click", () => goToStage(4));
+
+    // Stage 4: Zoom
+    el.s4Form.addEventListener("submit", handleStage4Submit);
+    el.s4HintBtn.addEventListener("click", () => {
+      state.stage4.hintShown = true;
+      saveState();
+      applyStage4HintUI();
+    });
+    el.s4Next.addEventListener("click", () => goToStage(5));
+
+    // Stage 5: Finale
     el.openAllCluesBtn.addEventListener("click", openArchiveModal);
 
     // Archivio
@@ -1556,7 +1931,7 @@
     // Se la larghezza dello schermo cambia (es. rotazione), riadatta il canvas del Gratta e Vinci
     // Evita di cancellare il progresso quando su mobile compare/scompare solo la barra URL verticale
     window.addEventListener("resize", () => {
-      if (state.currentStage === 4 && !state.stage4.solved && el.s4Img.complete) {
+      if (state.currentStage === 5 && !state.stage5.solved && el.s5Img.complete) {
         const w = Math.round(el.scratchContainer.getBoundingClientRect().width);
         if (w > 10 && Math.abs(w - lastScratchWidth) > 2) {
           setupScratchCanvas();
@@ -1587,6 +1962,59 @@
     probe.src = imgPath;
   }
 
+  /* ------------------------------------------------------------------------
+   * 15. Musica di sottofondo in loop (MP3 locale)
+   * ------------------------------------------------------------------------ */
+  const musicCfg = CONFIG.music || {};
+  const musicBtn = document.getElementById("music-btn");
+  const bgMusic = document.getElementById("bg-music");
+  let wantMusicPlaying = false;
+
+  function updateMusicButtonUI() {
+    if (!musicBtn) return;
+    musicBtn.classList.toggle("is-playing", wantMusicPlaying);
+    musicBtn.setAttribute("aria-pressed", wantMusicPlaying ? "true" : "false");
+    musicBtn.setAttribute(
+      "aria-label",
+      wantMusicPlaying ? "Disattiva musica di sottofondo" : "Attiva musica di sottofondo"
+    );
+  }
+
+  function startBackgroundMusic() {
+    if (!musicCfg.enabled || !musicCfg.src || !bgMusic) return;
+    wantMusicPlaying = true;
+    updateMusicButtonUI();
+    bgMusic.play().catch(() => {
+      // Il browser ha bloccato la riproduzione (o file non ancora presente)
+      wantMusicPlaying = false;
+      updateMusicButtonUI();
+    });
+  }
+
+  function toggleBackgroundMusic() {
+    if (!musicCfg.enabled || !musicCfg.src || !bgMusic) return;
+    if (wantMusicPlaying) {
+      wantMusicPlaying = false;
+      bgMusic.pause();
+      updateMusicButtonUI();
+    } else {
+      startBackgroundMusic();
+    }
+  }
+
+  function initBackgroundMusic() {
+    if (!musicBtn || !bgMusic) return;
+    if (!musicCfg.enabled || !musicCfg.src) {
+      musicBtn.hidden = true;
+      return;
+    }
+    bgMusic.src = musicCfg.src;
+    bgMusic.volume = typeof musicCfg.volume === "number" ? musicCfg.volume : 0.65;
+    updateMusicButtonUI();
+    musicBtn.addEventListener("click", toggleBackgroundMusic);
+    el.startBtn.addEventListener("click", startBackgroundMusic);
+  }
+
   function init() {
     el.introTitle.textContent = CONFIG.intro.title;
     el.introSubtitle.textContent = CONFIG.intro.subtitle;
@@ -1594,6 +2022,7 @@
     setupIntroMedia();
 
     bindEvents();
+    initBackgroundMusic();
     initSnowfall();
     updateArchiveBadge();
     goToStage(state.currentStage);

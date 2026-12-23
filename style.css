@@ -10,10 +10,10 @@
   --bg-deep: #040508;
   --bg-night: #0b0f1a;
   --bg-royal: #172342;
-  --card-bg: #f9fafc;
-  --card-border: rgba(255, 210, 72, 0.45);
-  --ink: #141926;
-  --ink-muted: #4b5568;
+  --card-bg: #f3d780;
+  --card-border: #ffe07d;
+  --ink: #1d1507;
+  --ink-muted: #4a3712;
   --stone: #a8aaa7;
   --stone-soft: #e6e8ec;
   --gold: #ffd248;
@@ -334,22 +334,22 @@ input {
   justify-content: center;
 }
 
-/* Card principale con cornice natalizia */
+/* Card principale dorata con cornice natalizia */
 .card {
   position: relative;
   background:
-    radial-gradient(circle at 0% 0%, rgba(255, 210, 72, 0.08) 0%, transparent 32%),
-    radial-gradient(circle at 100% 0%, rgba(217, 45, 23, 0.06) 0%, transparent 28%),
-    var(--card-bg);
-  border: 2px solid rgba(255, 210, 72, 0.72);
+    radial-gradient(circle at 18% 0%, rgba(255, 248, 208, 0.85) 0%, transparent 46%),
+    radial-gradient(circle at 88% 100%, rgba(204, 146, 18, 0.34) 0%, transparent 52%),
+    linear-gradient(155deg, #fbf0c9 0%, #f3d67d 44%, #e5bc4f 78%, #d4a63a 100%);
+  border: 2.5px solid #ffdf75;
   border-radius: var(--radius-card);
   padding: 26px 18px 22px;
   margin-top: 8px;
   box-shadow:
-    inset 0 0 0 3px #f9fafc,
-    inset 0 0 0 4.5px rgba(217, 45, 23, 0.24),
-    0 0 28px rgba(255, 210, 72, 0.14),
-    var(--shadow-lg);
+    inset 0 0 0 3px #f8eab8,
+    inset 0 0 0 4.5px rgba(168, 31, 15, 0.34),
+    0 0 34px rgba(255, 210, 72, 0.24),
+    0 20px 46px rgba(0, 0, 0, 0.62);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -412,9 +412,9 @@ input {
   align-self: flex-start;
   padding: 4px 11px;
   border-radius: 999px;
-  background: var(--gold-soft);
-  border: 1px solid rgba(255, 210, 72, 0.65);
-  color: var(--gold-deep);
+  background: rgba(255, 251, 235, 0.88);
+  border: 1px solid rgba(156, 114, 0, 0.45);
+  color: #724e00;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -516,11 +516,12 @@ input {
 .mini-pill {
   padding: 5px 11px;
   border-radius: 999px;
-  background: var(--royal-soft);
-  border: 1px solid rgba(66, 124, 232, 0.22);
-  color: var(--royal-accent);
+  background: rgba(255, 252, 240, 0.82);
+  border: 1px solid rgba(47, 84, 216, 0.3);
+  color: #1f3ea8;
   font-size: 0.8rem;
   font-weight: 700;
+  box-shadow: 0 2px 6px rgba(107, 78, 0, 0.12);
 }
 
 /* Pulsanti */
@@ -568,7 +569,8 @@ input {
 }
 
 .btn-ghost {
-  background: var(--stone-soft);
+  background: rgba(255, 250, 232, 0.85);
+  border: 1px solid rgba(114, 78, 0, 0.35);
   color: var(--ink);
 }
 
@@ -607,7 +609,8 @@ input {
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
-  background: var(--royal-soft);
+  background: rgba(255, 252, 240, 0.85);
+  border: 1px solid rgba(47, 84, 216, 0.24);
   color: var(--ink);
   font-size: 0.85rem;
   font-weight: 600;
@@ -628,8 +631,8 @@ input {
   min-height: 44px;
   padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid rgba(156, 114, 0, 0.3);
-  background: var(--stone-soft);
+  border: 1px solid rgba(114, 78, 0, 0.38);
+  background: rgba(255, 250, 232, 0.7);
   color: var(--ink-muted);
   display: inline-flex;
   align-items: center;
@@ -642,14 +645,15 @@ input {
 
 .btn-hint:disabled {
   cursor: default;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .btn-hint.btn-hint-active,
 .btn-hint:not(:disabled) {
-  background: var(--gold-soft);
-  border-color: var(--gold);
-  color: #6b4e00;
+  background: #fff8df;
+  border-color: #9c7200;
+  color: #5c3f00;
+  box-shadow: 0 2px 8px rgba(107, 78, 0, 0.14);
 }
 
 .btn-hint:not(:disabled):active {
@@ -815,6 +819,18 @@ input {
   border: 2px solid rgba(168, 170, 167, 0.55);
   font-size: clamp(2.1rem, 9.5vw, 2.75rem);
   line-height: 1;
+  overflow: hidden;
+}
+
+.memory-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .memory-card.is-matched .memory-front {
@@ -831,7 +847,175 @@ input {
 }
 
 /* ==========================================================================
-   Tappa 3: Parola Chiave con Foto Zoomata
+   Tappa 3: Lucine del Castello (Simon di Natale)
+   ========================================================================== */
+.simon-game-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.simon-round-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.simon-round-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--stone-soft);
+  border: 2px solid #c5cad3;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.simon-round-dot.is-current {
+  background: var(--gold);
+  border-color: var(--gold-deep);
+  transform: scale(1.2);
+}
+
+.simon-round-dot.is-done {
+  background: var(--garland-green);
+  border-color: #1f5421;
+}
+
+.simon-status {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.simon-status.is-turn {
+  color: var(--royal-accent);
+}
+
+.simon-status.is-error {
+  color: var(--berry);
+}
+
+.simon-status.is-success {
+  color: var(--garland-green);
+}
+
+.simon-board {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+  width: calc(100% - 8px);
+  margin: 0 auto;
+  padding: 11px;
+  border-radius: 18px;
+  background: #0d1324;
+  border: 3px solid var(--gold);
+  box-shadow:
+    0 0 0 2px var(--berry),
+    0 0 0 4px var(--garland-green),
+    0 10px 24px rgba(8, 12, 24, 0.28);
+}
+
+.simon-board.is-shaking {
+  animation: inputShake 0.42s ease;
+}
+
+.simon-pad {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1 / 0.88;
+  min-height: 102px;
+  border-radius: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.simon-pad:disabled {
+  cursor: default;
+}
+
+.simon-pad:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.simon-bulb {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.32) 0%, transparent 62%);
+  pointer-events: none;
+}
+
+.simon-pad-symbol {
+  position: relative;
+  z-index: 1;
+  font-size: 2rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+
+.simon-red {
+  background: linear-gradient(155deg, #c92d1b 0%, #7d170c 100%);
+  border-color: rgba(255, 130, 112, 0.45);
+}
+
+.simon-gold {
+  background: linear-gradient(155deg, #d9a70f 0%, #8f6900 100%);
+  border-color: rgba(255, 232, 132, 0.52);
+}
+
+.simon-blue {
+  background: linear-gradient(155deg, #3263d9 0%, #162e78 100%);
+  border-color: rgba(130, 174, 255, 0.48);
+}
+
+.simon-green {
+  background: linear-gradient(155deg, #318234 0%, #184a1a 100%);
+  border-color: rgba(118, 224, 122, 0.46);
+}
+
+.simon-pad.is-lit {
+  transform: scale(1.03);
+  border-color: #fff;
+  filter: brightness(1.38);
+}
+
+.simon-red.is-lit {
+  background: linear-gradient(155deg, #ff7059 0%, #e03420 100%);
+  box-shadow: 0 0 26px 6px rgba(255, 92, 68, 0.85), inset 0 0 18px rgba(255, 235, 225, 0.65);
+}
+
+.simon-gold.is-lit {
+  background: linear-gradient(155deg, #fff099 0%, #ffd248 100%);
+  box-shadow: 0 0 26px 6px rgba(255, 220, 92, 0.9), inset 0 0 18px rgba(255, 255, 235, 0.72);
+}
+
+.simon-gold.is-lit .simon-pad-symbol {
+  color: #6b4e00;
+}
+
+.simon-blue.is-lit {
+  background: linear-gradient(155deg, #86b3ff 0%, #3d75f0 100%);
+  box-shadow: 0 0 26px 6px rgba(100, 160, 255, 0.88), inset 0 0 18px rgba(235, 245, 255, 0.65);
+}
+
+.simon-green.is-lit {
+  background: linear-gradient(155deg, #74e879 0%, #36a83a 100%);
+  box-shadow: 0 0 26px 6px rgba(96, 224, 102, 0.85), inset 0 0 18px rgba(235, 255, 235, 0.65);
+}
+
+/* ==========================================================================
+   Tappa 4: Parola Chiave con Foto Zoomata
    ========================================================================== */
 .zoom-viewport {
   position: relative;
@@ -936,7 +1120,7 @@ input {
 }
 
 /* ==========================================================================
-   Tappa 4: Gratta e Vinci Innevato (Finale)
+   Tappa 5: Gratta e Vinci Innevato (Finale)
    ========================================================================== */
 .scratch-container {
   position: relative;
@@ -1156,13 +1340,16 @@ input {
   width: 100%;
   max-width: 448px;
   max-height: 86dvh;
-  background: var(--card-bg);
-  border: 2px solid rgba(255, 210, 72, 0.75);
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 248, 208, 0.85) 0%, transparent 46%),
+    linear-gradient(155deg, #fbf0c9 0%, #f3d67d 48%, #e5bc4f 100%);
+  border: 2.5px solid #ffdf75;
   border-radius: 22px;
   padding: 20px 16px 18px;
   box-shadow:
-    inset 0 0 0 3px #f9fafc,
-    inset 0 0 0 4.5px rgba(217, 45, 23, 0.22),
+    inset 0 0 0 3px #f8eab8,
+    inset 0 0 0 4.5px rgba(168, 31, 15, 0.3),
+    0 0 28px rgba(255, 210, 72, 0.22),
     var(--shadow-lg);
   display: flex;
   flex-direction: column;
@@ -1245,8 +1432,8 @@ input {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid #d1d5dc;
-  background: var(--stone-soft);
+  border: 1px solid rgba(114, 78, 0, 0.35);
+  background: rgba(255, 251, 235, 0.85);
   color: var(--ink);
   display: inline-flex;
   align-items: center;
@@ -1256,7 +1443,7 @@ input {
 }
 
 .icon-close-btn:active {
-  background: #d8dce3;
+  background: #fff3c4;
 }
 
 .archive-list {
@@ -1270,8 +1457,8 @@ input {
 
 .archive-item {
   border-radius: 16px;
-  border: 1px solid rgba(255, 210, 72, 0.55);
-  background: #fff;
+  border: 1.5px solid rgba(156, 114, 0, 0.5);
+  background: #fffdf4;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1304,8 +1491,8 @@ input {
 }
 
 .archive-item-locked {
-  border: 1.5px dashed #b9bec7;
-  background: #f0f2f6;
+  border: 1.5px dashed #9e771b;
+  background: rgba(255, 249, 224, 0.58);
   padding: 16px 14px;
   display: flex;
   align-items: center;
@@ -1319,11 +1506,59 @@ input {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #dfe3eb;
+  background: rgba(255, 245, 204, 0.9);
+  border: 1px solid rgba(156, 114, 0, 0.35);
+  color: #724e00;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.music-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 210, 72, 0.45);
+  background: rgba(11, 15, 26, 0.78);
+  color: var(--card-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.music-btn:active {
+  transform: scale(0.95);
+  background: rgba(47, 84, 216, 0.55);
+}
+
+.music-btn.is-playing {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.music-btn .icon-music-on {
+  display: none;
+}
+
+.music-btn.is-playing .icon-music-on {
+  display: block;
+}
+
+.music-btn.is-playing .icon-music-off {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
