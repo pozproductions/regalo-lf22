@@ -12,9 +12,26 @@
   const TOTAL_STAGES = 5;
   const MEMORY_SYMBOLS = ["🎄", "🎁", "⭐", "❄️", "🔔", "🦌"];
   const POZ_MEMORY_KEYS =
-    CONFIG.poz && Array.isArray(CONFIG.poz.memoryCards) && CONFIG.poz.memoryCards.length > 0
-      ? CONFIG.poz.memoryCards
-      : ["skull", "horns", "bolt", "guitar", "flame", "bat"];
+    CONFIG.poz && Array.isArray(CONFIG.poz.cards) && CONFIG.poz.cards.length > 0
+      ? CONFIG.poz.cards
+      : CONFIG.poz && Array.isArray(CONFIG.poz.memoryCards) && CONFIG.poz.memoryCards.length > 0
+        ? CONFIG.poz.memoryCards
+        : ["skull", "horns", "bolt", "guitar", "flame", "bat"];
+
+  function getActiveSection(sectionKey) {
+    const base = CONFIG[sectionKey] || {};
+    if (isPozMode() && CONFIG.poz && CONFIG.poz[sectionKey]) {
+      return Object.assign({}, base, CONFIG.poz[sectionKey]);
+    }
+    return base;
+  }
+
+  function getHeaderIdleText() {
+    if (isPozMode() && CONFIG.poz && typeof CONFIG.poz.headerIdle === "string") {
+      return CONFIG.poz.headerIdle;
+    }
+    return CONFIG.headerIdle || "Natale 2026";
+  }
   const SIMON_DEFAULT_ROUNDS = [3, 4, 5];
   const SIMON_FREQS = [523.25, 659.25, 783.99, 1046.5]; // Do5, Mi5, Sol5, Do6
   const SCRATCH_THRESHOLD = 0.62; // Soglia 60–65%
@@ -596,7 +613,7 @@
   function updateProgressUI(stage) {
     if (stage === 0) {
       el.progressWrap.hidden = true;
-      el.headerStatus.textContent = "Natale 2026";
+      el.headerStatus.textContent = getHeaderIdleText();
       return;
     }
 
@@ -856,7 +873,7 @@
   }
 
   function initStage1() {
-    const cfg = CONFIG.stage1_swap;
+    const cfg = getActiveSection("stage1_swap");
     el.s1Title.textContent = cfg.title;
     el.s1Instruction.textContent = cfg.instruction;
     el.s1Caption.textContent = cfg.clueCaption;
@@ -1061,7 +1078,7 @@
           state.stage2.solved = true;
           unlockClue(2);
           updateProgressUI(2);
-          showStage2Reveal(CONFIG.stage2_memory);
+          showStage2Reveal(getActiveSection("stage2_memory"));
           launchConfetti(48);
           memoryLocked = false;
         }, 480);
@@ -1084,7 +1101,11 @@
       clearTimeout(memoryMatchTimer);
       memoryMatchTimer = null;
     }
-    const cfg = CONFIG.stage2_memory;
+    const cfg = getActiveSection("stage2_memory");
+    const lf22Cards =
+      CONFIG.stage2_memory && Array.isArray(CONFIG.stage2_memory.cards) && CONFIG.stage2_memory.cards.length > 0
+        ? CONFIG.stage2_memory.cards
+        : MEMORY_SYMBOLS;
     el.s2Title.textContent = cfg.title;
     el.s2Instruction.textContent = cfg.instruction;
     el.s2Caption.textContent = cfg.clueCaption;
@@ -1094,8 +1115,7 @@
       return;
     }
 
-    const configuredCards =
-      Array.isArray(cfg.cards) && cfg.cards.length > 0 ? cfg.cards : MEMORY_SYMBOLS;
+    const configuredCards = lf22Cards;
     memoryTotalPairs = configuredCards.length;
 
     const basePairs = configuredCards.map((symbol, pairIndex) => ({
@@ -1328,7 +1348,7 @@
             unlockClue(3);
             updateProgressUI(3);
             syncMusicDucking();
-            showStage3SimonReveal(CONFIG.stage3_simon);
+            showStage3SimonReveal(getActiveSection("stage3_simon"));
             launchConfetti(52);
           }, 950);
         } else {
@@ -1369,7 +1389,7 @@
   function initStage3Simon() {
     clearSimonTimers();
     clearAllSimonLights();
-    const cfg = CONFIG.stage3_simon;
+    const cfg = getActiveSection("stage3_simon");
     el.s3Title.textContent = cfg.title;
     el.s3Instruction.textContent = cfg.instruction;
     el.s3Caption.textContent = cfg.clueCaption;
@@ -1412,7 +1432,7 @@
   ];
 
   function applyStage4HintUI() {
-    const cfg = CONFIG.stage4_zoom;
+    const cfg = getActiveSection("stage4_zoom");
     if (state.stage4.solved) {
       el.s4HintArea.hidden = true;
       return;
@@ -1444,7 +1464,7 @@
   }
 
   function initStage4Zoom() {
-    const cfg = CONFIG.stage4_zoom;
+    const cfg = getActiveSection("stage4_zoom");
     el.s4Title.textContent = cfg.title;
     el.s4Instruction.textContent = cfg.instruction;
     el.s4Caption.textContent = cfg.clueCaption;
@@ -1479,7 +1499,7 @@
     event.preventDefault();
     if (state.stage4.solved) return;
 
-    const cfg = CONFIG.stage4_zoom;
+    const cfg = getActiveSection("stage4_zoom");
     const guess = normalizeText(el.s4Input.value);
 
     if (!guess) {
@@ -1809,7 +1829,7 @@
   }
 
   function initStage5Scratch() {
-    const cfg = CONFIG.stage5_scratch;
+    const cfg = getActiveSection("stage5_scratch");
     el.s5Title.textContent = cfg.title;
     el.s5Instruction.textContent = cfg.instruction;
     el.s5FinalTitle.textContent = cfg.finalTitle;
@@ -1849,12 +1869,18 @@
     el.archiveModalSub.textContent = `${count} su ${TOTAL_STAGES} scoperti`;
     el.archiveList.innerHTML = "";
 
+    const s1 = getActiveSection("stage1_swap");
+    const s2 = getActiveSection("stage2_memory");
+    const s3 = getActiveSection("stage3_simon");
+    const s4 = getActiveSection("stage4_zoom");
+    const s5 = getActiveSection("stage5_scratch");
+
     const entries = [
-      { num: 1, title: "Indizio 1 · Puzzle", image: CONFIG.stage1_swap.image, caption: CONFIG.stage1_swap.clueCaption },
-      { num: 2, title: "Indizio 2 · Memory", image: CONFIG.stage2_memory.image, caption: CONFIG.stage2_memory.clueCaption },
-      { num: 3, title: "Indizio 3 · Lucine", image: CONFIG.stage3_simon.image, caption: CONFIG.stage3_simon.clueCaption },
-      { num: 4, title: "Indizio 4 · Zoom", image: CONFIG.stage4_zoom.image, caption: CONFIG.stage4_zoom.clueCaption },
-      { num: 5, title: "Indizio 5 · Finale", image: CONFIG.stage5_scratch.image, caption: CONFIG.stage5_scratch.finalMessage }
+      { num: 1, title: "Indizio 1 · Puzzle", image: s1.image, caption: s1.clueCaption },
+      { num: 2, title: "Indizio 2 · Memory", image: s2.image, caption: s2.clueCaption },
+      { num: 3, title: "Indizio 3 · Lucine", image: s3.image, caption: s3.clueCaption },
+      { num: 4, title: "Indizio 4 · Zoom", image: s4.image, caption: s4.clueCaption },
+      { num: 5, title: "Indizio 5 · Finale", image: s5.image, caption: s5.finalMessage }
     ];
 
     entries.forEach((entry) => {
@@ -2215,7 +2241,8 @@
   }
 
   function setupIntroMedia() {
-    const imgPath = CONFIG.intro && CONFIG.intro.image;
+    const introCfg = getActiveSection("intro");
+    const imgPath = introCfg.image;
     if (!imgPath) {
       el.introMedia.hidden = true;
       el.introEmblem.hidden = false;
@@ -2225,7 +2252,7 @@
     const probe = new Image();
     probe.onload = function () {
       el.introImg.src = imgPath;
-      el.introImg.alt = CONFIG.intro.title || "Buon Natale!";
+      el.introImg.alt = introCfg.title || "Buon Natale!";
       el.introMedia.hidden = false;
       el.introEmblem.hidden = true;
     };
@@ -2398,6 +2425,48 @@
     startBackgroundMusic();
   }
 
+  function refreshThemeTexts() {
+    const introCfg = getActiveSection("intro");
+    el.introTitle.textContent = introCfg.title;
+    el.introSubtitle.textContent = introCfg.subtitle;
+    el.startBtn.textContent = introCfg.buttonText;
+    el.introImg.alt = introCfg.title || "Buon Natale!";
+
+    const s1 = getActiveSection("stage1_swap");
+    el.s1Title.textContent = s1.title;
+    el.s1Instruction.textContent = s1.instruction;
+    el.s1Caption.textContent = s1.clueCaption;
+
+    const s2 = getActiveSection("stage2_memory");
+    el.s2Title.textContent = s2.title;
+    el.s2Instruction.textContent = s2.instruction;
+    el.s2Caption.textContent = s2.clueCaption;
+
+    const s3 = getActiveSection("stage3_simon");
+    el.s3Title.textContent = s3.title;
+    el.s3Instruction.textContent = s3.instruction;
+    el.s3Caption.textContent = s3.clueCaption;
+
+    const s4 = getActiveSection("stage4_zoom");
+    el.s4Title.textContent = s4.title;
+    el.s4Instruction.textContent = s4.instruction;
+    el.s4Caption.textContent = s4.clueCaption;
+    applyStage4HintUI();
+
+    const s5 = getActiveSection("stage5_scratch");
+    el.s5Title.textContent = s5.title;
+    el.s5Instruction.textContent = s5.instruction;
+    el.s5FinalTitle.textContent = s5.finalTitle;
+    el.s5FinalMessage.textContent = s5.finalMessage;
+
+    if (state.currentStage === 0) {
+      el.headerStatus.textContent = getHeaderIdleText();
+    }
+    if (el.archiveModal && !el.archiveModal.hidden) {
+      openArchiveModal();
+    }
+  }
+
   function applyTheme(mode, skipAudioSwap) {
     currentTheme = mode === "poz" ? "poz" : "lf22";
     saveTheme(currentTheme);
@@ -2415,6 +2484,7 @@
       el.themeBtnPoz.setAttribute("aria-pressed", poz ? "true" : "false");
     }
 
+    refreshThemeTexts();
     refreshSimonThemeUI();
     refreshMemoryCardsTheme();
     redrawScratchOverlayOnThemeChange();
@@ -2425,9 +2495,6 @@
   }
 
   function init() {
-    el.introTitle.textContent = CONFIG.intro.title;
-    el.introSubtitle.textContent = CONFIG.intro.subtitle;
-    el.startBtn.textContent = CONFIG.intro.buttonText;
     setupIntroMedia();
 
     bindEvents();
