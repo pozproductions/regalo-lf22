@@ -1285,10 +1285,15 @@ input {
 .app-footer {
   margin-top: auto;
   padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   text-align: center;
 }
 
 .footer-divider {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1577,6 +1582,759 @@ input {
 
 .music-btn.is-playing .icon-music-off {
   display: none;
+}
+
+/* Toggle modalità grafica discreto nel footer */
+.skull-bulb,
+.emblem-poz,
+.ornament-poz {
+  display: none;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  margin: 4px auto 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 210, 72, 0.2);
+}
+
+.theme-toggle-btn {
+  min-height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(244, 246, 251, 0.54);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.1s ease;
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.96);
+}
+
+.theme-toggle-btn.is-active {
+  background: rgba(255, 210, 72, 0.18);
+  color: #f4df9d;
+}
+
+/* ==========================================================================
+   POZ Mode — Tema Thrash Metal (Nero, Rosso Sangue, Bianco)
+   Zero decorazioni natalizie, angoli netti, alto contrasto
+   ========================================================================== */
+html:has(body.theme-poz) {
+  background: #050505;
+}
+
+body.theme-poz {
+  --bg-deep: #040404;
+  --bg-night: #0c0c0c;
+  --bg-royal: #210508;
+  --card-bg: #111111;
+  --card-border: #e01122;
+  --ink: #f5f5f5;
+  --ink-muted: #c2c2c2;
+  --stone: #8f8f8f;
+  --stone-soft: #262626;
+  --gold: #ffffff;
+  --gold-bright: #ffffff;
+  --gold-deep: #8c0712;
+  --gold-soft: #1b1b1b;
+  --berry: #e01122;
+  --berry-dark: #8c0712;
+  --royal-accent: #e01122;
+  --royal-bright: #ff2b3c;
+  --royal-soft: #1c1c1c;
+  --garland-green: #e01122;
+  --garland-soft: #22090b;
+  --font-serif: Impact, "Arial Narrow", Haettenschweiler, "Segoe UI", system-ui, sans-serif;
+  --radius-card: 8px;
+  --radius-inner: 6px;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 10px
+    ),
+    radial-gradient(circle at 50% 0%, #2a060a 0%, #0b0b0b 48%, #040404 100%);
+  background-attachment: fixed;
+}
+
+/* Rimozione decorazioni natalizie (mantenendo gli slot DOM per riutilizzo metal) */
+body.theme-poz .emblem-lf22,
+body.theme-poz .ornament-lf22 {
+  display: none !important;
+}
+
+/* Ghirlanda di teschietti legati al filo con occhi lampeggianti in POZ Mode (stesse dimensioni di LF22 Mode) */
+body.theme-poz .lights-wire path {
+  stroke: rgba(224, 17, 34, 0.72);
+  stroke-width: 1.8;
+}
+
+body.theme-poz .light-bulb {
+  width: 15px;
+  height: 17px;
+  margin-top: -4px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+}
+
+body.theme-poz .light-bulb::before {
+  display: none;
+}
+
+body.theme-poz .skull-bulb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+body.theme-poz .bulb-red .skull-bulb,
+body.theme-poz .bulb-green .skull-bulb {
+  color: #ff2638;
+}
+
+body.theme-poz .bulb-gold .skull-bulb,
+body.theme-poz .bulb-blue .skull-bulb {
+  color: #ffffff;
+}
+
+body.theme-poz .skull-eye {
+  animation: skullEyeTwinkle 2.4s ease-in-out infinite;
+}
+
+body.theme-poz .bulb-red .skull-eye {
+  filter: drop-shadow(0 0 4px rgba(255, 38, 56, 0.95));
+  animation-delay: 0s;
+}
+
+body.theme-poz .bulb-gold .skull-eye {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.95));
+  animation-delay: 0.6s;
+}
+
+body.theme-poz .bulb-blue .skull-eye {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+  animation-delay: 1.2s;
+}
+
+body.theme-poz .bulb-green .skull-eye {
+  filter: drop-shadow(0 0 4px rgba(255, 38, 56, 0.95));
+  animation-delay: 1.8s;
+}
+
+@keyframes skullEyeTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+body.theme-poz .emblem-poz,
+body.theme-poz .ornament-poz {
+  display: block;
+}
+
+/* Crest teschio metal al posto della ghirlanda */
+body.theme-poz .card-garland {
+  display: block !important;
+  top: -28px;
+  width: 144px;
+  height: 54px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 54'%3E%3Cpath d='M12 29 L38 22 L28 33 L52 29 L34 38' fill='none' stroke='%23e01122' stroke-width='2.6' stroke-linejoin='miter'/%3E%3Cpath d='M132 29 L106 22 L116 33 L92 29 L110 38' fill='none' stroke='%23e01122' stroke-width='2.6' stroke-linejoin='miter'/%3E%3Cpath d='M52 15 L44 3 L59 11 Z' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='1.8'/%3E%3Cpath d='M92 15 L100 3 L85 11 Z' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='1.8'/%3E%3Cpath d='M72 6 C57 6 48 15 48 26 C48 32 51 37 55 40 L56 49 L88 49 L89 40 C93 37 96 32 96 26 C96 15 87 6 72 6 Z' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='2.4'/%3E%3Cpath d='M65 8 L69 17 L66 21' fill='none' stroke='%23e01122' stroke-width='1.8'/%3E%3Cpath d='M57 23 L66 26 L61 31 C57 30 55 27 57 23 Z' fill='%230a0a0a'/%3E%3Cpath d='M87 23 L78 26 L83 31 C87 30 89 27 87 23 Z' fill='%230a0a0a'/%3E%3Ccircle cx='61' cy='27' r='1.7' fill='%23e01122'/%3E%3Ccircle cx='83' cy='27' r='1.7' fill='%23e01122'/%3E%3Cpath d='M72 31 L69 37 L75 37 Z' fill='%23e01122'/%3E%3Cpath d='M62 42 V49 M67 42 V49 M72 42 V49 M77 42 V49 M82 42 V49' stroke='%230a0a0a' stroke-width='2.1'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+}
+
+/* Corna metal + mini teschio/ossa agli angoli al posto dell'agrifoglio */
+body.theme-poz .card-holly {
+  display: block !important;
+  top: -19px;
+  width: 58px;
+  height: 58px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M5 48 L22 39 M8 38 L19 50' stroke='%23f5f5f5' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='48' r='2.3' fill='%23f5f5f5'/%3E%3Ccircle cx='21' cy='39' r='2.3' fill='%23f5f5f5'/%3E%3Cpath d='M16 34 L10 13 C9 9 14 8 16 12 L21 25 L23 20 C24 17 28 18 28 22 L28 25 L30 21 C32 18 35 20 35 23 L35 26 L40 12 C42 8 47 10 46 14 L39 36 C37 44 30 48 23 47 C17 46 15 41 16 34 Z' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M22 31 H33 V36 C33 39 30 41 27.5 41 C25 41 22 39 22 36 Z' fill='%23e01122' stroke='%230a0a0a' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='22' r='8.5' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='2'/%3E%3Crect x='46' y='28' width='8' height='5' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='1.6'/%3E%3Ccircle cx='47.5' cy='21.5' r='1.9' fill='%23e01122'/%3E%3Ccircle cx='52.5' cy='21.5' r='1.9' fill='%23e01122'/%3E%3Cpath d='M48.5 29.5 V33 M51.5 29.5 V33' stroke='%230a0a0a' stroke-width='1.3'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85));
+}
+
+body.theme-poz .card-holly-tl {
+  left: -12px;
+  transform: rotate(-10deg);
+}
+
+body.theme-poz .card-holly-tr {
+  right: -12px;
+  transform: scaleX(-1) rotate(-10deg);
+}
+
+/* Badge teschio + ossa sull'angolo della foto intro al posto del fiocco */
+body.theme-poz .frame-bow {
+  display: block !important;
+  top: -14px;
+  right: -10px;
+  width: 44px;
+  height: 44px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10 38 L38 10 M38 38 L10 10' stroke='%23f5f5f5' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M10 38 L38 10 M38 38 L10 10' stroke='%230a0a0a' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M24 10 C16 10 12 15 12 22 C12 26 14 29 17 31 L18 37 H30 L31 31 C34 29 36 26 36 22 C36 15 32 10 24 10 Z' fill='%23f5f5f5' stroke='%230a0a0a' stroke-width='2.2'/%3E%3Ccircle cx='19.5' cy='22' r='2.6' fill='%23e01122'/%3E%3Ccircle cx='28.5' cy='22' r='2.6' fill='%23e01122'/%3E%3Cpath d='M24 25 L22 29 H26 Z' fill='%230a0a0a'/%3E%3Cpath d='M20.5 33 V37 M24 33 V37 M27.5 33 V37' stroke='%230a0a0a' stroke-width='1.6'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.85));
+}
+
+/* Header capsule stile grungy nero/rosso/bianco (altezza e posizione bloccate a LF22 Mode) */
+body.theme-poz .app-header {
+  border-radius: 2px;
+  padding: 2.5px 6px;
+  background:
+    repeating-linear-gradient(125deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 14px),
+    rgba(10, 10, 10, 0.94);
+  border: 4px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M2 8 L18 3 L35 7 L56 2 L78 7 L102 3 L117 9 L115 28 L119 52 L114 78 L118 108 L104 116 L80 113 L58 118 L34 114 L12 117 L3 108 L6 82 L2 56 L6 30 Z' fill='none' stroke='%23e01122' stroke-width='4.5' stroke-linejoin='miter'/%3E%3Cpath d='M7 5 L28 9 M88 4 L112 11 M5 113 L30 116 M86 115 L114 110 M4 38 L8 58 M116 40 L112 66' fill='none' stroke='%23f5f5f5' stroke-width='1.8' opacity='0.82'/%3E%3C/svg%3E") 18 stretch;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+}
+
+body.theme-poz .header-status {
+  color: #f5f5f5;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-shadow: 0 2px 0 #8c0712, 0 0 12px rgba(224, 17, 34, 0.45);
+}
+
+body.theme-poz .header-status::before,
+body.theme-poz .header-status::after {
+  content: "//";
+  color: #e01122;
+  font-size: 0.76em;
+  letter-spacing: -0.08em;
+  opacity: 0.95;
+}
+
+body.theme-poz .music-btn,
+body.theme-poz .archive-btn {
+  border-radius: 6px;
+  border-color: rgba(224, 17, 34, 0.65);
+  background: rgba(224, 17, 34, 0.14);
+  color: #f5f5f5;
+}
+
+body.theme-poz .music-btn.is-playing {
+  border-color: #ffffff;
+  background: rgba(224, 17, 34, 0.34);
+  color: #ffffff;
+}
+
+body.theme-poz .archive-count {
+  border-radius: 4px;
+  background: #e01122;
+  color: #ffffff;
+}
+
+/* Barra avanzamento grungy */
+body.theme-poz .progress-wrap {
+  border-radius: 2px;
+  background: rgba(14, 14, 14, 0.92);
+  border: 1.5px solid rgba(224, 17, 34, 0.65);
+  clip-path: polygon(0 2px, 18% 0, 62% 2px, 100% 0, 100% calc(100% - 2px), 74% 100%, 28% calc(100% - 2px), 0 100%);
+}
+
+body.theme-poz .progress-meta {
+  color: #f5f5f5;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+}
+
+body.theme-poz .progress-percent {
+  color: #ff3b4a;
+}
+
+body.theme-poz .progress-track {
+  border-radius: 2px;
+  background: #232323;
+}
+
+body.theme-poz .progress-fill {
+  background: linear-gradient(90deg, #8c0712 0%, #e01122 65%, #ffffff 100%);
+}
+
+body.theme-poz .progress-dot {
+  border-radius: 2px;
+  background: #242424;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+body.theme-poz .progress-dot.is-current {
+  background: #ffffff;
+  border-color: #e01122;
+}
+
+body.theme-poz .progress-dot.is-done {
+  background: #e01122;
+  border-color: #ffffff;
+}
+
+/* Card principale stile piastra grungy con bordi strappati/graffiati (senza triangolini) */
+body.theme-poz .card {
+  border-radius: 2px;
+  padding: 32px 14px 20px;
+  margin-top: 22px;
+  background:
+    repeating-linear-gradient(132deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(48deg, rgba(224, 17, 34, 0.03) 0 1px, transparent 1px 24px),
+    radial-gradient(circle at 20% 4%, rgba(224, 17, 34, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 84% 96%, rgba(224, 17, 34, 0.14) 0%, transparent 46%),
+    linear-gradient(168deg, #161616 0%, #0b0b0b 54%, #060606 100%);
+  border: 10px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M3 9 L14 4 L29 8 L45 3 L62 7 L81 3 L98 8 L115 4 L118 18 L114 36 L118 57 L113 79 L118 102 L113 116 L95 113 L77 118 L58 114 L39 118 L21 113 L5 117 L2 100 L6 80 L2 58 L7 35 Z' fill='none' stroke='%23e01122' stroke-width='4.5' stroke-linejoin='miter'/%3E%3Cpath d='M9 6 L26 11 M49 5 L68 3 M92 6 L114 12 M6 114 L29 111 M52 116 L76 113 M94 115 L116 108 M4 25 L10 47 M5 72 L9 95 M115 28 L110 51 M116 74 L111 98' fill='none' stroke='%23f5f5f5' stroke-width='1.9' stroke-linecap='square' opacity='0.86'/%3E%3Cpath d='M2 16 L17 2 M103 2 L118 17 M2 104 L17 118 M103 118 L118 103' fill='none' stroke='%23e01122' stroke-width='2.4'/%3E%3Ccircle cx='18' cy='11' r='1.6' fill='%23e01122'/%3E%3Ccircle cx='106' cy='15' r='1.8' fill='%23f5f5f5'/%3E%3Ccircle cx='14' cy='107' r='1.8' fill='%23f5f5f5'/%3E%3Ccircle cx='104' cy='109' r='1.6' fill='%23e01122'/%3E%3C/svg%3E") 22 stretch;
+  box-shadow:
+    inset 0 0 28px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(224, 17, 34, 0.2),
+    0 22px 48px rgba(0, 0, 0, 0.9);
+}
+
+body.theme-poz .card::before,
+body.theme-poz .card::after {
+  content: none;
+}
+
+body.theme-poz .stage-kicker {
+  border-radius: 3px;
+  background: #1c1c1c;
+  border: 1px solid #e01122;
+  color: #f5f5f5;
+}
+
+body.theme-poz .stage-kicker::before {
+  content: "⚡";
+  color: #e01122;
+}
+
+body.theme-poz .screen-title {
+  color: #f5f5f5;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9);
+}
+
+body.theme-poz .screen-subtitle,
+body.theme-poz .intro-subtitle {
+  color: #c8c8c8;
+  font-weight: 600;
+}
+
+body.theme-poz .mini-pill,
+body.theme-poz .stat-pill {
+  border-radius: 4px;
+  background: #1a1a1a;
+  border: 1px solid rgba(224, 17, 34, 0.55);
+  color: #f5f5f5;
+  box-shadow: none;
+}
+
+body.theme-poz .stat-hint {
+  color: #b5b5b5;
+}
+
+body.theme-poz .btn-hint {
+  border-radius: 4px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #d4d4d4;
+}
+
+body.theme-poz .btn-hint.btn-hint-active,
+body.theme-poz .btn-hint:not(:disabled) {
+  background: #22090b;
+  border-color: #e01122;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Pulsanti metal */
+body.theme-poz .btn {
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 800;
+}
+
+body.theme-poz .btn-primary {
+  background:
+    repeating-linear-gradient(120deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 14px),
+    linear-gradient(180deg, #e01122 0%, #8f0813 100%);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  clip-path: polygon(8px 0, 34% 2px, 68% 0, calc(100% - 4px) 2px, 100% 10px, calc(100% - 2px) calc(100% - 8px), calc(100% - 10px) 100%, 54% calc(100% - 2px), 18% 100%, 2px calc(100% - 6px), 0 12px);
+  box-shadow: 0 8px 22px rgba(224, 17, 34, 0.42);
+}
+
+body.theme-poz .btn-secondary {
+  background:
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 10px),
+    linear-gradient(180deg, #252525 0%, #121212 100%);
+  color: #ffffff;
+  border: 2px solid #e01122;
+  clip-path: polygon(4px 0, 100% 1px, calc(100% - 4px) 100%, 0 calc(100% - 1px));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+
+body.theme-poz .btn-ghost {
+  background: #1b1b1b;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f5f5f5;
+}
+
+body.theme-poz .btn-danger {
+  background: #e01122;
+  color: #ffffff;
+}
+
+/* Cornici foto grungy nero/rosso/bianco con graffi e tagli */
+body.theme-poz .intro-media,
+body.theme-poz .swap-board-wrap,
+body.theme-poz .clue-frame,
+body.theme-poz .zoom-viewport,
+body.theme-poz .scratch-container,
+body.theme-poz .simon-board {
+  border-radius: 2px;
+  background: #070707;
+  border: 7px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M2 6 L22 2 L46 6 L74 2 L97 6 L94 28 L98 55 L94 82 L97 96 L72 93 L48 98 L22 94 L4 97 L6 72 L2 46 L6 24 Z' fill='none' stroke='%23e01122' stroke-width='4.2' stroke-linejoin='miter'/%3E%3Cpath d='M5 4 L28 7 M66 3 L95 7 M4 94 L32 97 M64 95 L96 92 M3 30 L7 58 M97 34 L93 64' fill='none' stroke='%23f5f5f5' stroke-width='1.8' opacity='0.88'/%3E%3Cpath d='M1 12 L12 1 M88 1 L99 12 M1 88 L12 99 M88 99 L99 88' fill='none' stroke='%23f5f5f5' stroke-width='1.6'/%3E%3C/svg%3E") 18 stretch;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.85);
+}
+
+body.theme-poz .intro-img {
+  border-radius: 1px;
+}
+
+/* Swap Puzzle */
+body.theme-poz .swap-board {
+  background: #060606;
+}
+
+body.theme-poz .swap-tile {
+  border-radius: 3px;
+  background: #181818;
+}
+
+body.theme-poz .swap-tile.is-selected {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #e01122, 0 8px 18px rgba(224, 17, 34, 0.5);
+}
+
+body.theme-poz .swap-board-wrap.is-solved {
+  border-color: #ffffff;
+}
+
+/* Memory Metal con bordi grungy e graffi */
+body.theme-poz .memory-face {
+  border-radius: 3px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.72);
+}
+
+body.theme-poz .memory-back {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 10px),
+    radial-gradient(circle at 50% 35%, #2a060a 0%, #0d0d0d 72%, #050505 100%);
+  border: 4px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M2 4 L18 2 L38 5 L58 2 L56 22 L59 42 L57 58 L38 55 L18 58 L3 56 L5 36 L2 18 Z' fill='none' stroke='%23e01122' stroke-width='3.2'/%3E%3Cpath d='M4 3 L14 6 M46 4 L57 6 M3 55 L16 57 M45 56 L57 54' fill='none' stroke='%23f5f5f5' stroke-width='1.3' opacity='0.75'/%3E%3C/svg%3E") 12 stretch;
+  color: #f5f5f5;
+}
+
+body.theme-poz .memory-back svg {
+  width: 50px;
+  height: 50px;
+}
+
+body.theme-poz .memory-front {
+  background:
+    repeating-linear-gradient(128deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 12px),
+    linear-gradient(160deg, #f7f7f7 0%, #dfdfdf 100%);
+  border: 4px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M2 3 L24 2 L42 5 L58 3 L56 26 L58 46 L57 58 L34 56 L16 58 L2 56 L4 32 Z' fill='none' stroke='%23111111' stroke-width='3.4'/%3E%3Cpath d='M5 5 L16 2 M46 57 L57 54' fill='none' stroke='%23e01122' stroke-width='1.6'/%3E%3C/svg%3E") 12 stretch;
+  color: #0b0b0b;
+}
+
+body.theme-poz .memory-front svg {
+  display: block;
+  width: 60%;
+  height: 60%;
+}
+
+body.theme-poz .memory-card.is-matched .memory-front {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M2 4 L18 2 L38 5 L58 2 L56 22 L59 42 L57 58 L38 55 L18 58 L3 56 L5 36 L2 18 Z' fill='none' stroke='%23e01122' stroke-width='3.6'/%3E%3Cpath d='M4 3 L14 6 M46 4 L57 6 M3 55 L16 57 M45 56 L57 54' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") 12 stretch;
+  background: linear-gradient(160deg, #1d0609 0%, #0b0b0b 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(224, 17, 34, 0.4);
+}
+
+/* Tappa 3: Simon Metal */
+body.theme-poz .simon-round-dot {
+  border-radius: 2px;
+  background: #222222;
+  border-color: #555555;
+}
+
+body.theme-poz .simon-round-dot.is-current {
+  background: #ffffff;
+  border-color: #e01122;
+}
+
+body.theme-poz .simon-round-dot.is-done {
+  background: #e01122;
+  border-color: #ffffff;
+}
+
+body.theme-poz .simon-status {
+  color: #c8c8c8;
+}
+
+body.theme-poz .simon-status.is-turn {
+  color: #ffffff;
+}
+
+body.theme-poz .simon-status.is-error {
+  color: #ff4554;
+}
+
+body.theme-poz .simon-status.is-success {
+  color: #ffffff;
+}
+
+body.theme-poz .simon-pad {
+  border-radius: 8px;
+}
+
+body.theme-poz .simon-pad-symbol svg {
+  display: block;
+  width: 34px;
+  height: 34px;
+}
+
+body.theme-poz .simon-red {
+  background: linear-gradient(155deg, #c90f1f 0%, #68040c 100%);
+  border-color: rgba(255, 110, 120, 0.55);
+}
+
+body.theme-poz .simon-gold {
+  background: linear-gradient(155deg, #dcdcdc 0%, #8f8f8f 100%);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+body.theme-poz .simon-gold .simon-pad-symbol {
+  color: #111111;
+  text-shadow: none;
+}
+
+body.theme-poz .simon-blue {
+  background: linear-gradient(155deg, #3c3c40 0%, #17171a 100%);
+  border-color: rgba(224, 17, 34, 0.55);
+}
+
+body.theme-poz .simon-green {
+  background: linear-gradient(155deg, #6e0a14 0%, #240306 100%);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+body.theme-poz .simon-red.is-lit {
+  background: linear-gradient(155deg, #ff4757 0%, #e01122 100%);
+  box-shadow: 0 0 26px 6px rgba(224, 17, 34, 0.9), inset 0 0 18px rgba(255, 255, 255, 0.6);
+}
+
+body.theme-poz .simon-gold.is-lit {
+  background: linear-gradient(155deg, #ffffff 0%, #e8e8e8 100%);
+  box-shadow: 0 0 26px 6px rgba(255, 255, 255, 0.9), inset 0 0 18px rgba(224, 17, 34, 0.35);
+}
+
+body.theme-poz .simon-blue.is-lit {
+  background: linear-gradient(155deg, #9a9aa4 0%, #4b4b52 100%);
+  box-shadow: 0 0 26px 6px rgba(255, 255, 255, 0.75), inset 0 0 16px rgba(255, 255, 255, 0.55);
+}
+
+body.theme-poz .simon-green.is-lit {
+  background: linear-gradient(155deg, #ff2e43 0%, #8c0712 100%);
+  box-shadow: 0 0 26px 6px rgba(224, 17, 34, 0.85), inset 0 0 16px rgba(255, 210, 215, 0.55);
+}
+
+/* Tappa 4: Input & Hint */
+body.theme-poz .guess-input {
+  border-radius: 6px;
+  border: 2px solid #3a3a3a;
+  background: #141414;
+  color: #f5f5f5;
+}
+
+body.theme-poz .guess-input:focus {
+  border-color: #e01122;
+  box-shadow: 0 0 0 3px rgba(224, 17, 34, 0.28);
+}
+
+body.theme-poz .feedback-msg {
+  color: #ff4a59;
+}
+
+body.theme-poz .hint-text {
+  border-radius: 6px;
+  background: #181818;
+  border: 1.5px solid #e01122;
+  color: #f5f5f5;
+}
+
+/* Tappa 5 & Reveal */
+body.theme-poz .reveal-badge {
+  border-radius: 4px;
+  background: #24070a;
+  border: 1px solid #e01122;
+  color: #ffffff;
+}
+
+body.theme-poz .reveal-caption {
+  color: #f5f5f5;
+}
+
+body.theme-poz .final-card {
+  border-radius: 8px;
+  background: linear-gradient(165deg, #1a1a1a 0%, #0d0d0d 100%);
+  border: 1.5px solid #e01122;
+}
+
+body.theme-poz .final-ornament {
+  border-radius: 6px;
+  background: linear-gradient(135deg, #e01122 0%, #8c0712 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(224, 17, 34, 0.42);
+}
+
+body.theme-poz .final-title {
+  color: #f5f5f5;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+body.theme-poz .final-message {
+  color: #d4d4d4;
+}
+
+/* Modali Metal Grungy */
+body.theme-poz .modal-sheet {
+  background:
+    repeating-linear-gradient(132deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 16px),
+    linear-gradient(165deg, #161616 0%, #0a0a0a 100%);
+  border: 9px solid transparent;
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M3 9 L14 4 L29 8 L45 3 L62 7 L81 3 L98 8 L115 4 L118 18 L114 36 L118 57 L113 79 L118 102 L113 116 L95 113 L77 118 L58 114 L39 118 L21 113 L5 117 L2 100 L6 80 L2 58 L7 35 Z' fill='none' stroke='%23e01122' stroke-width='4.5' stroke-linejoin='miter'/%3E%3Cpath d='M9 6 L26 11 M92 6 L114 12 M6 114 L29 111 M94 115 L116 108' fill='none' stroke='%23f5f5f5' stroke-width='1.8' opacity='0.85'/%3E%3C/svg%3E") 22 stretch;
+  border-radius: 2px;
+  box-shadow:
+    0 0 28px rgba(224, 17, 34, 0.25),
+    0 22px 48px rgba(0, 0, 0, 0.9);
+}
+
+body.theme-poz .modal-sheet::before {
+  background: repeating-linear-gradient(
+    -45deg,
+    #e01122 0px,
+    #e01122 10px,
+    #0a0a0a 10px,
+    #0a0a0a 20px,
+    #f5f5f5 20px,
+    #f5f5f5 26px,
+    #0a0a0a 26px,
+    #0a0a0a 36px
+  );
+}
+
+body.theme-poz .modal-title {
+  color: #f5f5f5;
+  text-transform: uppercase;
+}
+
+body.theme-poz .modal-sub,
+body.theme-poz .modal-body-text {
+  color: #c2c2c2;
+}
+
+body.theme-poz .icon-close-btn {
+  border-radius: 6px;
+  border-color: rgba(224, 17, 34, 0.55);
+  background: #1b1b1b;
+  color: #f5f5f5;
+}
+
+body.theme-poz .archive-item {
+  border-radius: 8px;
+  border-color: rgba(224, 17, 34, 0.55);
+  background: #171717;
+}
+
+body.theme-poz .archive-item-label {
+  color: #ff4a59;
+}
+
+body.theme-poz .archive-item-caption {
+  color: #f5f5f5;
+}
+
+body.theme-poz .archive-item-locked {
+  border-radius: 8px;
+  border-color: #4f4f4f;
+  background: rgba(25, 25, 25, 0.72);
+  color: #a8a8a8;
+}
+
+body.theme-poz .archive-lock-icon {
+  background: #1e1e1e;
+  border-color: #e01122;
+  color: #f5f5f5;
+}
+
+/* Footer & Toggle in POZ Mode */
+body.theme-poz .footer-divider {
+  color: #e01122;
+}
+
+body.theme-poz .footer-divider::before,
+body.theme-poz .footer-divider::after {
+  background: linear-gradient(90deg, transparent, rgba(224, 17, 34, 0.65), transparent);
+}
+
+body.theme-poz .theme-toggle {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(224, 17, 34, 0.36);
+}
+
+body.theme-poz .theme-toggle-btn {
+  color: rgba(245, 245, 245, 0.5);
+}
+
+body.theme-poz .theme-toggle-btn.is-active {
+  background: rgba(224, 17, 34, 0.32);
+  color: #f5f5f5;
+}
+
+body.theme-poz .reset-link {
+  color: rgba(245, 245, 245, 0.7);
+}
+
+@media (hover: hover) {
+  body.theme-poz .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 10px 24px rgba(224, 17, 34, 0.5);
+  }
+  body.theme-poz .btn-secondary:hover:not(:disabled) {
+    box-shadow: 0 8px 20px rgba(224, 17, 34, 0.35);
+  }
+  body.theme-poz .archive-btn:hover {
+    border-color: #ffffff;
+  }
+  body.theme-poz .btn-hint:hover:not(:disabled) {
+    background: #2f0b0e;
+    border-color: #ffffff;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

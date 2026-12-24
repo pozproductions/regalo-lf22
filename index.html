@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#080b12">
+  <meta name="theme-color" id="theme-color-meta" content="#080b12">
   <title>Caccia al Tesoro di Natale</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <!-- Nevicata leggera di sfondo -->
@@ -15,18 +15,18 @@
   <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
   <div class="app-shell">
-    <!-- Filo di lucine natalizie sopra l'header -->
+    <!-- Filo di lucine natalizie (teschietti in POZ Mode) sopra l'header -->
     <div class="fairy-lights" aria-hidden="true">
       <svg class="lights-wire" viewBox="0 0 480 28" preserveAspectRatio="none">
         <path d="M0,4 Q60,24 120,6 T240,6 T360,6 T480,4" fill="none" stroke="rgba(168,170,167,0.55)" stroke-width="1.6"/>
       </svg>
-      <span class="light-bulb bulb-red" style="left:8%; top:11px;"></span>
-      <span class="light-bulb bulb-gold" style="left:21%; top:11px;"></span>
-      <span class="light-bulb bulb-blue" style="left:34%; top:7px;"></span>
-      <span class="light-bulb bulb-green" style="left:47%; top:12px;"></span>
-      <span class="light-bulb bulb-gold" style="left:60%; top:9px;"></span>
-      <span class="light-bulb bulb-red" style="left:73%; top:8px;"></span>
-      <span class="light-bulb bulb-blue" style="left:86%; top:11px;"></span>
+      <span class="light-bulb bulb-red" style="left:8%; top:11px;"><svg class="skull-bulb" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1C4.6 1 2 4 2 8c0 2.5 1.1 4.4 2.5 5.6V17h9v-3.4C14.9 12.4 16 10.5 16 8c0-4-2.6-7-7-7z" fill="#f0f0f0" stroke="#0b0b0b" stroke-width="1.4"/><circle cx="6.2" cy="8" r="2.1" fill="#0b0b0b"/><circle cx="11.8" cy="8" r="2.1" fill="#0b0b0b"/><circle class="skull-eye" cx="6.2" cy="8" r="1.4" fill="currentColor"/><circle class="skull-eye" cx="11.8" cy="8" r="1.4" fill="currentColor"/><path d="M9 10.5l-1 2.2h2z" fill="#0b0b0b"/><path d="M6.8 14.5V17M9 14.5V17M11.2 14.5V17" stroke="#0b0b0b" stroke-width="1.2"/></svg></span>
+      <span class="light-bulb bulb-gold" style="left:21%; top:11px;"><svg class="skull-bulb" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1C4.6 1 2 4 2 8c0 2.5 1.1 4.4 2.5 5.6V17h9v-3.4C14.9 12.4 16 10.5 16 8c0-4-2.6-7-7-7z" fill="#f0f0f0" stroke="#0b0b0b" stroke-width="1.4"/><circle cx="6.2" cy="8" r="2.1" fill="#0b0b0b"/><circle cx="11.8" cy="8" r="2.1" fill="#0b0b0b"/><circle class="skull-eye" cx="6.2" cy="8" r="1.4" fill="currentColor"/><circle class="skull-eye" cx="11.8" cy="8" r="1.4" fill="currentColor"/><path d="M9 10.5l-1 2.2h2z" fill="#0b0b0b"/><path d="M6.8 14.5V17M9 14.5V17M11.2 14.5V17" stroke="#0b0b0b" stroke-width="1.2"/></svg></span>
+      <span class="light-bulb bulb-blue" style="left:34%; top:7px;"><svg class="skull-bulb" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1C4.6 1 2 4 2 8c0 2.5 1.1 4.4 2.5 5.6V17h9v-3.4C14.9 12.4 16 10.5 16 8c0-4-2.6-7-7-7z" fill="#f0f0f0" stroke="#0b0b0b" stroke-width="1.4"/><circle cx="6.2" cy="8" r="2.1" fill="#0b0b0b"/><circle cx="11.8" cy="8" r="2.1" fill="#0b0b0b"/><circle class="skull-eye" cx="6.2" cy="8" r="1.4" fill="currentColor"/><circle class="skull-eye" cx="11.8" cy="8" r="1.4" fill="currentColor"/><path d="M9 10.5l-1 2.2h2z" fill="#0b0b0b"/><path d="M6.8 14.5V17M9 14.5V17M11.2 14.5V17" stroke="#0b0b0b" stroke-width="1.2"/></svg></span>
+      <span class="light-bulb bulb-green" style="left:47%; top:12px;"><svg class="skull-bulb" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1C4.6 1 2 4 2 8c0 2.5 1.1 4.4 2.5 5.6V17h9v-3.4C14.9 12.4 16 10.5 16 8c0-4-2.6-7-7-7z" fill="#f0f0f0" stroke="#0b0b0b" stroke-width="1.4"/><circle cx="6.2" cy="8" r="2.1" fill="#0b0b0b"/><circle cx="11.8" cy="8" r="2.1" fill="#0b0b0b"/><circle class="skull-eye" cx="6.2" cy="8" r="1.4" fill="currentColor"/><circle class="skull-eye" cx="11.8" cy="8" r="1.4" fill="currentColor"/><path d="M9 10.5l-1 2.2h2z" fill="#0b0b0b"/><path d="M6.8 14.5V17M9 14.5V17M11.2 14.5V17" stroke="#0b0b0b" stroke-width="1.2"/></svg></span>
+      <span class="light-bulb bulb-gold" style="left:60%; top:9px;"><svg class="skull-bulb" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1C4.6 1 2 4 2 8c0 2.5 1.1 4.4 2.5 5.6V17h9v-3.4C14.9 12.4 16 10.5 16 8c0-4-2.6-7-7-7z" fill="#f0f0f0" stroke="#0b0b0b" stroke-width="1.4"/><circle cx="6.2" cy="8" r="2.1" fill="#0b0b0b"/><circle cx="11.8" cy="8" r="2.1" fill="#0b0b0b"/><circle class="skull-eye" cx="6.2" cy="8" r="1.4" fill="currentColor"/><circle class="skull-eye" cx="11.8" cy="8" r="1.4" fill="currentColor"/><path d="M9 10.5l-1 2.2h2z" fill="#0b0b0b"/><path d="M6.8 14.5V17M9 14.5V17M11.2 14.5V17" stroke="#0b0b0b" stroke-width="1.2"/></svg></span>
+      <span class="light-bulb bulb-red" style="left:73%; top:8px;"><svg class="skull-bulb" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1C4.6 1 2 4 2 8c0 2.5 1.1 4.4 2.5 5.6V17h9v-3.4C14.9 12.4 16 10.5 16 8c0-4-2.6-7-7-7z" fill="#f0f0f0" stroke="#0b0b0b" stroke-width="1.4"/><circle cx="6.2" cy="8" r="2.1" fill="#0b0b0b"/><circle cx="11.8" cy="8" r="2.1" fill="#0b0b0b"/><circle class="skull-eye" cx="6.2" cy="8" r="1.4" fill="currentColor"/><circle class="skull-eye" cx="11.8" cy="8" r="1.4" fill="currentColor"/><path d="M9 10.5l-1 2.2h2z" fill="#0b0b0b"/><path d="M6.8 14.5V17M9 14.5V17M11.2 14.5V17" stroke="#0b0b0b" stroke-width="1.2"/></svg></span>
+      <span class="light-bulb bulb-blue" style="left:86%; top:11px;"><svg class="skull-bulb" viewBox="0 0 18 20" aria-hidden="true"><path d="M9 1C4.6 1 2 4 2 8c0 2.5 1.1 4.4 2.5 5.6V17h9v-3.4C14.9 12.4 16 10.5 16 8c0-4-2.6-7-7-7z" fill="#f0f0f0" stroke="#0b0b0b" stroke-width="1.4"/><circle cx="6.2" cy="8" r="2.1" fill="#0b0b0b"/><circle cx="11.8" cy="8" r="2.1" fill="#0b0b0b"/><circle class="skull-eye" cx="6.2" cy="8" r="1.4" fill="currentColor"/><circle class="skull-eye" cx="11.8" cy="8" r="1.4" fill="currentColor"/><path d="M9 10.5l-1 2.2h2z" fill="#0b0b0b"/><path d="M6.8 14.5V17M9 14.5V17M11.2 14.5V17" stroke="#0b0b0b" stroke-width="1.2"/></svg></span>
     </div>
 
     <!-- Barra superiore fissa e compatta -->
@@ -101,7 +101,7 @@
           <img id="intro-img" class="intro-img" alt="Merry Christmas Laurix!">
         </div>
         <div id="intro-emblem" class="intro-emblem" aria-hidden="true">
-          <svg viewBox="0 0 120 120" width="104" height="104" fill="none">
+          <svg class="emblem-lf22" viewBox="0 0 120 120" width="104" height="104" fill="none">
             <circle cx="60" cy="60" r="52" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.65"/>
             <circle cx="60" cy="60" r="42" fill="#0f241e" stroke="#d4af37" stroke-width="2"/>
             <!-- Albero stilizzato -->
@@ -115,6 +115,16 @@
             <circle cx="51" cy="70" r="2.6" fill="#f5e6b3"/>
             <circle cx="63" cy="49" r="2.5" fill="#c0392b"/>
             <circle cx="60" cy="65" r="2.2" fill="#f5e6b3"/>
+          </svg>
+          <svg class="emblem-poz" viewBox="0 0 120 120" width="104" height="104" fill="none">
+            <circle cx="60" cy="60" r="52" stroke="#e01122" stroke-width="2" stroke-dasharray="6 4"/>
+            <circle cx="60" cy="60" r="42" fill="#111111" stroke="#f5f5f5" stroke-width="2"/>
+            <path d="M24 94L96 26M96 94L24 26" stroke="#e01122" stroke-width="5" stroke-linecap="square"/>
+            <path d="M60 32c-13 0-22 9-22 21 0 7 4 13 8 17v9h28v-9c4-4 8-10 8-17 0-12-9-21-22-21z" fill="#f5f5f5" stroke="#111111" stroke-width="2.5"/>
+            <circle cx="51" cy="52" r="4.5" fill="#111111"/>
+            <circle cx="69" cy="52" r="4.5" fill="#111111"/>
+            <path d="M60 58l-3 7h6l-3-7z" fill="#e01122"/>
+            <path d="M52 72v7M60 72v7M68 72v7" stroke="#111111" stroke-width="2.4"/>
           </svg>
         </div>
         <h1 id="intro-title" class="screen-title intro-title"></h1>
@@ -311,8 +321,11 @@
 
         <div id="stage5-scratch-reveal" class="final-card" hidden>
           <div class="final-ornament" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
+            <svg class="ornament-lf22" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
               <path d="M12 1.8l2.6 6.4 6.9.5-5.3 4.5 1.7 6.8L12 16.3 6.1 20l1.7-6.8-5.3-4.5 6.9-.5L12 1.8z"/>
+            </svg>
+            <svg class="ornament-poz" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor" stroke="none"/>
             </svg>
           </div>
           <h3 id="stage5-final-title" class="final-title"></h3>
@@ -322,10 +335,14 @@
       </section>
     </main>
 
-    <!-- Footer discreto con link reset -->
+    <!-- Footer discreto con toggle tema e link reset -->
     <footer class="app-footer">
       <div class="footer-divider" aria-hidden="true">
         <span class="divider-star">✦</span>
+      </div>
+      <div class="theme-toggle" role="group" aria-label="Modalità grafica">
+        <button id="theme-btn-lf22" class="theme-toggle-btn is-active" type="button" aria-pressed="true" data-theme="lf22">LF22 Mode</button>
+        <button id="theme-btn-poz" class="theme-toggle-btn" type="button" aria-pressed="false" data-theme="poz">POZ Mode</button>
       </div>
       <button id="reset-trigger-btn" class="reset-link" type="button">Ricomincia da capo</button>
     </footer>
@@ -364,7 +381,7 @@
   <!-- Audio MP3 di sottofondo in loop -->
   <audio id="bg-music" loop preload="auto" aria-hidden="true"></audio>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

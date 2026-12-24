@@ -61,5 +61,14 @@ window.TREASURE_CONFIG = {
     image: "assets/indizio5.jpg",
     finalTitle: "Buon Natale Morini!! 😘 ♥️ 🎄",
     finalMessage: "Io e Ozzy ti vogliamo bene e siamo curiosi di vedere la tua faccia quando lo scarterai 😁"
+  },
+
+  poz: {
+    music: {
+      enabled: true,
+      src: "assets/poz.mp3?v=3",
+      volume: 0.65
+    },
+    memoryCards: ["skull", "horns", "bolt", "guitar", "flame", "bat"]
   }
 };

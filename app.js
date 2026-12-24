@@ -8,13 +8,35 @@
 
   const CONFIG = window.TREASURE_CONFIG || {};
   const STORAGE_KEY = "natale_caccia_tesoro_v2";
+  const THEME_STORAGE_KEY = "lf22_theme_mode";
   const TOTAL_STAGES = 5;
   const MEMORY_SYMBOLS = ["🎄", "🎁", "⭐", "❄️", "🔔", "🦌"];
+  const POZ_MEMORY_KEYS =
+    CONFIG.poz && Array.isArray(CONFIG.poz.memoryCards) && CONFIG.poz.memoryCards.length > 0
+      ? CONFIG.poz.memoryCards
+      : ["skull", "horns", "bolt", "guitar", "flame", "bat"];
   const SIMON_DEFAULT_ROUNDS = [3, 4, 5];
   const SIMON_FREQS = [523.25, 659.25, 783.99, 1046.5]; // Do5, Mi5, Sol5, Do6
   const SCRATCH_THRESHOLD = 0.62; // Soglia 60–65%
   const SWAP_HINT_MOVES = 8;
   const SWAP_HINT_SECONDS = 20;
+
+  function loadTheme() {
+    try {
+      localStorage.removeItem(THEME_STORAGE_KEY);
+    } catch (_) {}
+    return "lf22";
+  }
+
+  function saveTheme() {
+    // Il tema parte sempre in LF22 Mode all'apertura della pagina
+  }
+
+  let currentTheme = loadTheme();
+
+  function isPozMode() {
+    return currentTheme === "poz";
+  }
 
   /* ------------------------------------------------------------------------
    * 1. Generatore di immagini segnaposto SVG inline (zero CORS, file:// safe)
@@ -528,6 +550,11 @@
     resetCancelBtn: document.getElementById("reset-cancel-btn"),
     resetConfirmBtn: document.getElementById("reset-confirm-btn"),
 
+    // Tema & Toggle
+    themeColorMeta: document.getElementById("theme-color-meta"),
+    themeBtnLf22: document.getElementById("theme-btn-lf22"),
+    themeBtnPoz: document.getElementById("theme-btn-poz"),
+
     // Canvas effetti
     snowCanvas: document.getElementById("snow-canvas"),
     confettiCanvas: document.getElementById("confetti-canvas")
@@ -878,11 +905,88 @@
   }
 
   function buildMemoryBackSvg() {
+    if (isPozMode()) {
+      return `<svg viewBox="0 0 48 48" width="50" height="50" fill="none" aria-hidden="true">
+        <path d="M7 40 L41 8 M41 40 L7 8" stroke="#f5f5f5" stroke-width="2.2" stroke-linecap="square" opacity="0.42"/>
+        <path d="M24 8 C14.5 8 9.5 14.5 9.5 22.5 C9.5 27.5 12 31.5 15.5 34 V39.5 H32.5 V34 C36 31.5 38.5 27.5 38.5 22.5 C38.5 14.5 33.5 8 24 8 Z" fill="#e01122" stroke="#080808" stroke-width="2"/>
+        <path d="M18 11 L21 16 L19 19" fill="none" stroke="#f5f5f5" stroke-width="1.3" opacity="0.75"/>
+        <path d="M14 21 L21 23 L17.5 27.5 C14.5 26.5 13 24 14 21 Z" fill="#080808"/>
+        <path d="M34 21 L27 23 L30.5 27.5 C33.5 26.5 35 24 34 21 Z" fill="#080808"/>
+        <path d="M24 26 L22 30.5 H26 Z" fill="#080808"/>
+        <path d="M18.5 34.5 V39.5 M22.2 34.5 V39.5 M25.8 34.5 V39.5 M29.5 34.5 V39.5" stroke="#080808" stroke-width="1.8"/>
+      </svg>`;
+    }
     return `<svg viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <path d="M20 4v32M4 20h32M8.7 8.7l22.6 22.6M31.3 8.7L8.7 31.3"/>
         <circle cx="20" cy="20" r="5" fill="#172342"/>
         <path d="M20 8l3 4-3 3-3-3 3-4zM20 32l3-4-3-3-3 3 3 4zM8 20l4-3 3 3-3 3-4-3zM32 20l-4-3-3 3 3 3 4-3z"/>
       </svg>`;
+  }
+
+  function buildMetalCardSvg(key) {
+    switch (key) {
+      case "skull":
+        return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M24 7C14.5 7 9 13.4 9 21.8c0 4.8 2.1 8.8 5.4 11.4V39h19.2v-5.8c3.3-2.6 5.4-6.6 5.4-11.4C39 13.4 33.5 7 24 7z" fill="currentColor"/>
+          <circle cx="18" cy="21" r="3.4" fill="#e01122"/>
+          <circle cx="30" cy="21" r="3.4" fill="#e01122"/>
+          <path d="M24 25l-2.3 4.8h4.6L24 25z" fill="#e01122"/>
+          <path d="M18.5 34v5M24 34v5M29.5 34v5" stroke="#e01122" stroke-width="2.2"/>
+        </svg>`;
+      case "horns":
+        return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M14 23V9.5a2.6 2.6 0 0 1 5.2 0V21h2.4v-4.5a2.4 2.4 0 0 1 4.8 0V21h2.4v-4.5a2.4 2.4 0 0 1 4.8 0V21V9.5a2.6 2.6 0 0 1 5.2 0V27c0 7.5-5.3 13-12.4 13S14 34.5 14 27v-4z" fill="currentColor"/>
+          <path d="M18 27h12v4a6 6 0 0 1-12 0v-4z" fill="#e01122"/>
+          <path d="M8 15l3 2M40 15l-3 2" stroke="#e01122" stroke-width="2.6" stroke-linecap="square"/>
+        </svg>`;
+      case "bolt":
+        return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M27 4L10 27h12l-3 17 19-25H26l1-15z" fill="currentColor" stroke="#e01122" stroke-width="2.2" stroke-linejoin="miter"/>
+          <path d="M24.5 12L16 24h7l-1.5 9.5L32 21h-7.5V12z" fill="#e01122"/>
+        </svg>`;
+      case "guitar":
+        return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M35.5 6.5l6 6-4.2 4.2-2.2-2.2-9.6 9.6 3.5 3.5-4.5 11.5-8-3.8-4.5 5.2-6-6 5.2-4.5-3.8-8L19 17.5l3.5 3.5 9.6-9.6-2.2-2.2 5.6-2.7z" fill="currentColor"/>
+          <path d="M12.5 24.5L19 18l11 11-6.5 6.5-11-11z" fill="#e01122"/>
+          <circle cx="20" cy="28" r="2.2" fill="currentColor"/>
+        </svg>`;
+      case "flame":
+        return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M25 5c2 6.5-3 10-3 15 0 2.5 1.8 4.4 4 4.4 2.4 0 3.8-2.2 3.4-5.9 4.7 3.7 7.6 8.8 7.6 14.3C37 39.8 31.2 44 24 44s-13-4.4-13-11.4c0-7.2 5.2-12.5 9.2-17.2C22.4 12.8 24.2 9.2 25 5z" fill="#e01122"/>
+          <path d="M24 23c1.6 3.8-1 6.2-1 8.8 0 2.4 1.6 4.2 3.7 4.2 2 0 3.3-1.6 3.3-4.1 2.1 2 3 4.5 3 6.9 0 3.2-3.9 5.2-9 5.2s-9-2.2-9-5.8c0-4.4 4.2-8.2 9-15.2z" fill="currentColor"/>
+        </svg>`;
+      case "bat":
+      default:
+        return `<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M24 19l-3-5-2 4C13 15 7 15 3 19c4 2 6 5 5 10 3.5-2.5 6.5-2.5 9 0 2.5-2 5-2 7 2 2-4 4.5-4 7-2 2.5-2.5 5.5-2.5 9 0-1-5 1-8 5-10-4-4-10-4-16-1l-2-4-3 5z" fill="currentColor"/>
+          <circle cx="21.5" cy="21" r="1.4" fill="#e01122"/>
+          <circle cx="26.5" cy="21" r="1.4" fill="#e01122"/>
+        </svg>`;
+    }
+  }
+
+  function getMemoryFrontMarkup(card) {
+    if (isPozMode()) {
+      const metalKey = POZ_MEMORY_KEYS[card.pairIndex % POZ_MEMORY_KEYS.length];
+      return buildMetalCardSvg(metalKey);
+    }
+    return isImageCardValue(card.symbol)
+      ? `<img class="memory-card-img" src="${escapeAttr(card.symbol)}" alt="" draggable="false">`
+      : card.symbol;
+  }
+
+  function refreshMemoryCardsTheme() {
+    if (!memoryDeck.length) return;
+    const cards = el.memoryGrid.querySelectorAll(".memory-card");
+    cards.forEach((btnEl) => {
+      const idx = Number(btnEl.dataset.index);
+      const card = memoryDeck[idx];
+      if (!card) return;
+      const backEl = btnEl.querySelector(".memory-back");
+      const frontEl = btnEl.querySelector(".memory-front");
+      if (backEl) backEl.innerHTML = buildMemoryBackSvg();
+      if (frontEl) frontEl.innerHTML = getMemoryFrontMarkup(card);
+    });
   }
 
   function showStage2Reveal(cfg) {
@@ -907,15 +1011,14 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "memory-card";
+      if (card.flipped) btn.classList.add("is-flipped");
+      if (card.matched) btn.classList.add("is-matched");
       btn.dataset.index = String(index);
       btn.setAttribute("aria-label", `Carta ${index + 1}`);
-      const frontContent = isImageCardValue(card.symbol)
-        ? `<img class="memory-card-img" src="${escapeAttr(card.symbol)}" alt="" draggable="false">`
-        : card.symbol;
       btn.innerHTML = `
         <span class="memory-card-inner">
           <span class="memory-face memory-back">${buildMemoryBackSvg()}</span>
-          <span class="memory-face memory-front" aria-hidden="true">${frontContent}</span>
+          <span class="memory-face memory-front" aria-hidden="true">${getMemoryFrontMarkup(card)}</span>
         </span>
       `;
       btn.addEventListener("click", () => handleMemoryFlip(index, btn));
@@ -943,7 +1046,7 @@
     const firstBtn = el.memoryGrid.querySelector(`[data-index="${firstIdx}"]`);
     const secondBtn = el.memoryGrid.querySelector(`[data-index="${secondIdx}"]`);
 
-    if (firstCard.symbol === secondCard.symbol) {
+    if (firstCard.pairIndex === secondCard.pairIndex) {
       firstCard.matched = true;
       secondCard.matched = true;
       firstBtn && firstBtn.classList.add("is-matched");
@@ -995,9 +1098,15 @@
       Array.isArray(cfg.cards) && cfg.cards.length > 0 ? cfg.cards : MEMORY_SYMBOLS;
     memoryTotalPairs = configuredCards.length;
 
+    const basePairs = configuredCards.map((symbol, pairIndex) => ({
+      pairIndex,
+      symbol
+    }));
+
     memoryDeck = shuffleArray(
-      configuredCards.concat(configuredCards).map((symbol) => ({
-        symbol,
+      basePairs.concat(basePairs).map((item) => ({
+        pairIndex: item.pairIndex,
+        symbol: item.symbol,
         flipped: false,
         matched: false
       }))
@@ -1043,22 +1152,34 @@
     try {
       const now = ctx.currentTime;
       const isError = type === "sawtooth";
+      const poz = isPozMode();
 
-      // Oscillatore principale più presente e nitido rispetto alla musica di sottofondo
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = type || "triangle";
+      osc.type = isError ? "sawtooth" : (poz ? "sawtooth" : (type || "triangle"));
       osc.frequency.setValueAtTime(freq, now);
+
+      let targetNode = gain;
+      if (poz && !isError) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1600, now);
+        osc.connect(filter);
+        filter.connect(gain);
+      } else {
+        osc.connect(gain);
+      }
+
+      const peakGain = isError ? 0.34 : (poz ? 0.28 : 0.48);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(isError ? 0.34 : 0.48, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.018);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      targetNode.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + durationSec + 0.03);
 
-      // Leggera armonica brillante (solo per i campanelli delle lucine)
-      if (!isError) {
+      // Leggera armonica brillante (solo per i campanelli natalizi)
+      if (!isError && !poz) {
         const overtone = ctx.createOscillator();
         const overGain = ctx.createGain();
         overtone.type = "sine";
@@ -1072,6 +1193,20 @@
         overtone.stop(now + durationSec + 0.03);
       }
     } catch (_) {}
+  }
+
+  function refreshSimonThemeUI() {
+    const lf22Symbols = ["★", "♪", "❄", "✦"];
+    const pozKeys = ["skull", "bolt", "horns", "flame"];
+    el.simonPads.forEach((pad, idx) => {
+      const symEl = pad.querySelector(".simon-pad-symbol");
+      if (!symEl) return;
+      if (isPozMode()) {
+        symEl.innerHTML = buildMetalCardSvg(pozKeys[idx] || "skull");
+      } else {
+        symEl.textContent = lf22Symbols[idx] || "★";
+      }
+    });
   }
 
   function setSimonStatus(text, toneClass) {
@@ -1399,79 +1534,148 @@
   let scratchDpr = 1;
   let lastScratchWidth = 0;
 
-  function drawSnowOverlay(canvas, ctx) {
+  function drawScratchOverlay(canvas, ctx, preserveMask) {
     const w = canvas.width;
     const h = canvas.height;
     if (w === 0 || h === 0) return;
 
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, w, h);
-
-    // Patina ghiaccio/neve argento-azzurro-bianco
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, "#eef5fa");
-    grad.addColorStop(0.38, "#dce9f2");
-    grad.addColorStop(0.7, "#cddfe9");
-    grad.addColorStop(1, "#e8f1f7");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-
-    // Sottile texture di puntini brina/fiocchi
-    const dotCount = Math.min(260, Math.round((w * h) / 2200));
-    for (let i = 0; i < dotCount; i++) {
-      const x = Math.random() * w;
-      const y = Math.random() * h;
-      const r = (Math.random() * 2.4 + 0.8) * scratchDpr;
-      ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.85)" : "rgba(130,162,186,0.22)";
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.save();
+    if (preserveMask) {
+      // Mantiene intatti i pixel già grattati (alpha == 0) sostituendo solo la patina restante
+      ctx.globalCompositeOperation = "source-atop";
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, w, h);
     }
 
-    // Decorazione fiocchi geometrici agli angoli
-    const drawFlake = (cx, cy, size, alpha) => {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeStyle = `rgba(110, 145, 170, ${alpha})`;
-      ctx.lineWidth = 2 * scratchDpr;
-      ctx.lineCap = "round";
-      for (let k = 0; k < 6; k++) {
-        ctx.rotate(Math.PI / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(0, -size);
-        ctx.moveTo(0, -size * 0.62);
-        ctx.lineTo(-size * 0.24, -size * 0.82);
-        ctx.moveTo(0, -size * 0.62);
-        ctx.lineTo(size * 0.24, -size * 0.82);
-        ctx.stroke();
-      }
-      ctx.restore();
-    };
-
     const minDim = Math.min(w, h);
-    drawFlake(w * 0.16, h * 0.18, minDim * 0.08, 0.28);
-    drawFlake(w * 0.84, h * 0.2, minDim * 0.07, 0.24);
-    drawFlake(w * 0.18, h * 0.82, minDim * 0.07, 0.24);
-    drawFlake(w * 0.82, h * 0.8, minDim * 0.09, 0.28);
 
-    // Cornice interna soffice
-    ctx.strokeStyle = "rgba(255,255,255,0.65)";
-    ctx.lineWidth = 4 * scratchDpr;
-    ctx.strokeRect(10 * scratchDpr, 10 * scratchDpr, w - 20 * scratchDpr, h - 20 * scratchDpr);
+    if (isPozMode()) {
+      // Lastra metal nero/carbone con scintille rosso sangue e cenere bianca
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#1c1c1c");
+      grad.addColorStop(0.42, "#111111");
+      grad.addColorStop(0.76, "#21090c");
+      grad.addColorStop(1, "#0b0b0b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
 
-    // Scritta centrale
-    const fontSize = Math.max(18, Math.round(minDim * 0.075));
-    ctx.fillStyle = "#141926";
-    ctx.font = `700 ${fontSize}px Georgia, "Times New Roman", serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("Gratta con il dito", w / 2, h / 2 - fontSize * 0.28);
+      const sparkCount = Math.min(240, Math.round((w * h) / 2400));
+      for (let i = 0; i < sparkCount; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const r = (Math.random() * 2.1 + 0.7) * scratchDpr;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(224, 17, 34, 0.55)" : "rgba(245, 245, 245, 0.25)";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-    const subSize = Math.max(12, Math.round(minDim * 0.038));
-    ctx.fillStyle = "rgba(47, 84, 216, 0.85)";
-    ctx.font = `600 ${subSize}px system-ui, -apple-system, sans-serif`;
-    ctx.fillText("Strofina per rivelare l'indizio", w / 2, h / 2 + fontSize * 0.58);
+      // Cornice metallica netta
+      ctx.strokeStyle = "rgba(224, 17, 34, 0.72)";
+      ctx.lineWidth = 3 * scratchDpr;
+      ctx.strokeRect(10 * scratchDpr, 10 * scratchDpr, w - 20 * scratchDpr, h - 20 * scratchDpr);
+
+      // Rivetti agli angoli
+      const inset = 22 * scratchDpr;
+      [
+        [inset, inset],
+        [w - inset, inset],
+        [inset, h - inset],
+        [w - inset, h - inset]
+      ].forEach(([rx, ry]) => {
+        ctx.fillStyle = "#d4d4d4";
+        ctx.beginPath();
+        ctx.arc(rx, ry, 4 * scratchDpr, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const fontSize = Math.max(18, Math.round(minDim * 0.075));
+      ctx.fillStyle = "#f5f5f5";
+      ctx.font = `800 ${fontSize}px Impact, "Arial Narrow", system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("GRATTA CON IL DITO", w / 2, h / 2 - fontSize * 0.28);
+
+      const subSize = Math.max(12, Math.round(minDim * 0.038));
+      ctx.fillStyle = "#ff3b4a";
+      ctx.font = `700 ${subSize}px system-ui, -apple-system, sans-serif`;
+      ctx.fillText("Strofina per rivelare l'indizio", w / 2, h / 2 + fontSize * 0.58);
+    } else {
+      // Patina ghiaccio/neve argento-azzurro-bianco
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#eef5fa");
+      grad.addColorStop(0.38, "#dce9f2");
+      grad.addColorStop(0.7, "#cddfe9");
+      grad.addColorStop(1, "#e8f1f7");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sottile texture di puntini brina/fiocchi
+      const dotCount = Math.min(260, Math.round((w * h) / 2200));
+      for (let i = 0; i < dotCount; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        const r = (Math.random() * 2.4 + 0.8) * scratchDpr;
+        ctx.fillStyle = i % 3 === 0 ? "rgba(255,255,255,0.85)" : "rgba(130,162,186,0.22)";
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Decorazione fiocchi geometrici agli angoli
+      const drawFlake = (cx, cy, size, alpha) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.strokeStyle = `rgba(110, 145, 170, ${alpha})`;
+        ctx.lineWidth = 2 * scratchDpr;
+        ctx.lineCap = "round";
+        for (let k = 0; k < 6; k++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -size);
+          ctx.moveTo(0, -size * 0.62);
+          ctx.lineTo(-size * 0.24, -size * 0.82);
+          ctx.moveTo(0, -size * 0.62);
+          ctx.lineTo(size * 0.24, -size * 0.82);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      drawFlake(w * 0.16, h * 0.18, minDim * 0.08, 0.28);
+      drawFlake(w * 0.84, h * 0.2, minDim * 0.07, 0.24);
+      drawFlake(w * 0.18, h * 0.82, minDim * 0.07, 0.24);
+      drawFlake(w * 0.82, h * 0.8, minDim * 0.09, 0.28);
+
+      // Cornice interna soffice
+      ctx.strokeStyle = "rgba(255,255,255,0.65)";
+      ctx.lineWidth = 4 * scratchDpr;
+      ctx.strokeRect(10 * scratchDpr, 10 * scratchDpr, w - 20 * scratchDpr, h - 20 * scratchDpr);
+
+      // Scritta centrale
+      const fontSize = Math.max(18, Math.round(minDim * 0.075));
+      ctx.fillStyle = "#141926";
+      ctx.font = `700 ${fontSize}px Georgia, "Times New Roman", serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Gratta con il dito", w / 2, h / 2 - fontSize * 0.28);
+
+      const subSize = Math.max(12, Math.round(minDim * 0.038));
+      ctx.fillStyle = "rgba(47, 84, 216, 0.85)";
+      ctx.font = `600 ${subSize}px system-ui, -apple-system, sans-serif`;
+      ctx.fillText("Strofina per rivelare l'indizio", w / 2, h / 2 + fontSize * 0.58);
+    }
+
+    ctx.restore();
+  }
+
+  function redrawScratchOverlayOnThemeChange() {
+    if (state.currentStage !== 5 || state.stage5.solved || !scratchActive || !scratchCtx) {
+      return;
+    }
+    drawScratchOverlay(el.scratchCanvas, scratchCtx, true);
   }
 
   function setupScratchCanvas() {
@@ -1484,7 +1688,7 @@
     canvas.width = Math.round(rect.width * scratchDpr);
     canvas.height = Math.round(rect.height * scratchDpr);
     scratchCtx = canvas.getContext("2d", { willReadFrequently: true });
-    drawSnowOverlay(canvas, scratchCtx);
+    drawScratchOverlay(canvas, scratchCtx, false);
     scratchActive = true;
     el.scratchPercent.textContent = "0%";
     canvas.classList.remove("is-cleared");
@@ -1767,36 +1971,58 @@
 
     function step() {
       ctx.clearRect(0, 0, width, height);
+      const poz = isPozMode();
+
       for (const f of flakes) {
-        f.wobble += 0.014;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.wobble) * 0.26;
-        if (f.y > height + 8) {
-          f.y = -8;
-          f.x = Math.random() * width;
+        f.wobble += poz ? 0.024 : 0.014;
+        if (poz) {
+          // Braci rosse e cenere bianca che salgono verso l'alto
+          f.y -= f.vy * 1.15;
+          f.x += f.vx * 1.3 + Math.sin(f.wobble) * 0.34;
+          if (f.y < -8) {
+            f.y = height + 8;
+            f.x = Math.random() * width;
+          }
+        } else {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.wobble) * 0.26;
+          if (f.y > height + 8) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
         }
+
         if (f.x > width + 8) f.x = -8;
         if (f.x < -8) f.x = width + 8;
 
         const twinkle = f.isStar ? 0.65 + 0.35 * Math.sin(f.wobble * 2.5) : 1;
-        ctx.fillStyle = f.isGold
-          ? `rgba(255, 210, 72, ${f.alpha * twinkle})`
-          : `rgba(255, 255, 255, ${f.alpha * twinkle})`;
-
-        if (f.isStar) {
-          // Piccola stellina pixel 4 punte come nell'illustrazione intro
-          const s = Math.max(2, Math.round(f.r));
-          const x = Math.round(f.x);
-          const y = Math.round(f.y);
-          ctx.fillRect(x - s, y - s, s, s);
-          ctx.fillRect(x + s, y - s, s, s);
-          ctx.fillRect(x - s, y + s, s, s);
-          ctx.fillRect(x + s, y + s, s, s);
-          ctx.fillRect(x, y, s, s);
-        } else {
+        if (poz) {
+          ctx.fillStyle = f.isGold
+            ? `rgba(245, 245, 245, ${f.alpha * 0.72 * twinkle})`
+            : `rgba(224, 17, 34, ${Math.min(1, (f.alpha + 0.22) * twinkle)})`;
           ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.arc(f.x, f.y, f.r * (f.isStar ? 0.95 : 1), 0, Math.PI * 2);
           ctx.fill();
+        } else {
+          ctx.fillStyle = f.isGold
+            ? `rgba(255, 210, 72, ${f.alpha * twinkle})`
+            : `rgba(255, 255, 255, ${f.alpha * twinkle})`;
+
+          if (f.isStar) {
+            // Piccola stellina pixel 4 punte come nell'illustrazione intro
+            const s = Math.max(2, Math.round(f.r));
+            const x = Math.round(f.x);
+            const y = Math.round(f.y);
+            ctx.fillRect(x - s, y - s, s, s);
+            ctx.fillRect(x + s, y - s, s, s);
+            ctx.fillRect(x - s, y + s, s, s);
+            ctx.fillRect(x + s, y + s, s, s);
+            ctx.fillRect(x, y, s, s);
+          } else {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
       rafId = requestAnimationFrame(step);
@@ -1822,6 +2048,7 @@
   let confettiParticles = [];
   let confettiRaf = null;
   const CONFETTI_COLORS = ["#ffd248", "#d92d17", "#427ce8", "#ffffff", "#317a33", "#a8aaa7"];
+  const POZ_CONFETTI_COLORS = ["#e01122", "#ffffff", "#8c0712", "#ff3b4a", "#262626"];
 
   function launchConfetti(count) {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1837,6 +2064,7 @@
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+    const palette = isPozMode() ? POZ_CONFETTI_COLORS : CONFETTI_COLORS;
     for (let i = 0; i < count; i++) {
       confettiParticles.push({
         x: Math.random() * width,
@@ -1844,7 +2072,7 @@
         vx: (Math.random() - 0.5) * 4.2,
         vy: Math.random() * 3.2 + 2.1,
         size: Math.random() * 7 + 5,
-        color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+        color: palette[Math.floor(Math.random() * palette.length)],
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 0.18,
         shape: Math.random() < 0.25 ? "star" : "rect",
@@ -1957,6 +2185,14 @@
       if (e.target === el.resetModal) closeResetModal();
     });
 
+    // Toggle Tema
+    if (el.themeBtnLf22) {
+      el.themeBtnLf22.addEventListener("click", () => applyTheme("lf22"));
+    }
+    if (el.themeBtnPoz) {
+      el.themeBtnPoz.addEventListener("click", () => applyTheme("poz"));
+    }
+
     // Chiusura modali con Escape
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -2001,15 +2237,27 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 15. Musica di sottofondo in loop (MP3 locale)
+   * 15. Musica di sottofondo in loop (MP3 locale) & Cambio Tema
    * ------------------------------------------------------------------------ */
-  const musicCfg = CONFIG.music || {};
   const musicBtn = document.getElementById("music-btn");
   const bgMusic = document.getElementById("bg-music");
-  const BASE_MUSIC_VOLUME = typeof musicCfg.volume === "number" ? musicCfg.volume : 0.65;
-  const SIMON_DUCK_VOLUME = Math.min(BASE_MUSIC_VOLUME, 0.12);
   let wantMusicPlaying = false;
+  let userMutedMusic = false;
   let musicFadeRaf = null;
+  let musicUnlockBound = false;
+
+  function getActiveMusicConfig() {
+    const base = CONFIG.music || {};
+    if (isPozMode() && CONFIG.poz && CONFIG.poz.music) {
+      return Object.assign({}, base, CONFIG.poz.music);
+    }
+    return base;
+  }
+
+  function getBaseMusicVolume() {
+    const cfg = getActiveMusicConfig();
+    return typeof cfg.volume === "number" ? cfg.volume : 0.65;
+  }
 
   function fadeMusicVolume(targetVol, durationMs) {
     if (!bgMusic) return;
@@ -2047,8 +2295,10 @@
 
   function syncMusicDucking() {
     if (!bgMusic) return;
+    const baseVol = getBaseMusicVolume();
+    const duckVol = Math.min(baseVol, 0.12);
     const shouldDuck = state.currentStage === 3 && !state.stage3.solved && simonSoundOn;
-    const target = shouldDuck ? SIMON_DUCK_VOLUME : BASE_MUSIC_VOLUME;
+    const target = shouldDuck ? duckVol : baseVol;
     fadeMusicVolume(target, 420);
   }
 
@@ -2063,20 +2313,24 @@
   }
 
   function startBackgroundMusic() {
-    if (!musicCfg.enabled || !musicCfg.src || !bgMusic) return;
+    const cfg = getActiveMusicConfig();
+    if (!cfg.enabled || !cfg.src || !bgMusic) return;
+    userMutedMusic = false;
     wantMusicPlaying = true;
     updateMusicButtonUI();
     syncMusicDucking();
     bgMusic.play().catch(() => {
-      // Il browser ha bloccato la riproduzione (o file non ancora presente)
+      // Il browser ha bloccato l'autoplay senza interazione: riproverà al primo tocco/click
       wantMusicPlaying = false;
       updateMusicButtonUI();
     });
   }
 
   function toggleBackgroundMusic() {
-    if (!musicCfg.enabled || !musicCfg.src || !bgMusic) return;
+    const cfg = getActiveMusicConfig();
+    if (!cfg.enabled || !cfg.src || !bgMusic) return;
     if (wantMusicPlaying) {
+      userMutedMusic = true;
       wantMusicPlaying = false;
       bgMusic.pause();
       updateMusicButtonUI();
@@ -2085,17 +2339,89 @@
     }
   }
 
+  function switchBackgroundMusicForTheme() {
+    if (!bgMusic || !musicBtn) return;
+    const cfg = getActiveMusicConfig();
+    if (!cfg.enabled || !cfg.src) {
+      musicBtn.hidden = true;
+      bgMusic.pause();
+      return;
+    }
+    musicBtn.hidden = false;
+    const currentSrcAttr = bgMusic.getAttribute("src");
+    if (currentSrcAttr === cfg.src) return;
+
+    const shouldPlay = wantMusicPlaying || !userMutedMusic;
+    bgMusic.pause();
+    bgMusic.src = cfg.src;
+    bgMusic.load();
+    bgMusic.volume = getBaseMusicVolume();
+    syncMusicDucking();
+
+    if (shouldPlay) {
+      wantMusicPlaying = true;
+      updateMusicButtonUI();
+      bgMusic.play().catch(() => {
+        wantMusicPlaying = false;
+        updateMusicButtonUI();
+      });
+    }
+  }
+
+  function handleFirstGestureForAudio(event) {
+    if (userMutedMusic || wantMusicPlaying) return;
+    if (event.target && typeof event.target.closest === "function" && event.target.closest("#music-btn")) {
+      return;
+    }
+    startBackgroundMusic();
+  }
+
   function initBackgroundMusic() {
+    const cfg = getActiveMusicConfig();
     if (!musicBtn || !bgMusic) return;
-    if (!musicCfg.enabled || !musicCfg.src) {
+    if (!cfg.enabled || !cfg.src) {
       musicBtn.hidden = true;
       return;
     }
-    bgMusic.src = musicCfg.src;
-    bgMusic.volume = BASE_MUSIC_VOLUME;
+    bgMusic.src = cfg.src;
+    bgMusic.volume = getBaseMusicVolume();
     updateMusicButtonUI();
     musicBtn.addEventListener("click", toggleBackgroundMusic);
-    el.startBtn.addEventListener("click", startBackgroundMusic);
+
+    if (!musicUnlockBound) {
+      musicUnlockBound = true;
+      document.addEventListener("click", handleFirstGestureForAudio);
+      document.addEventListener("keydown", handleFirstGestureForAudio);
+    }
+
+    // Prova ad avviare subito l'audio all'apertura della pagina
+    startBackgroundMusic();
+  }
+
+  function applyTheme(mode, skipAudioSwap) {
+    currentTheme = mode === "poz" ? "poz" : "lf22";
+    saveTheme(currentTheme);
+
+    const poz = isPozMode();
+    document.body.classList.toggle("theme-poz", poz);
+
+    if (el.themeColorMeta) {
+      el.themeColorMeta.setAttribute("content", poz ? "#050505" : "#080b12");
+    }
+    if (el.themeBtnLf22 && el.themeBtnPoz) {
+      el.themeBtnLf22.classList.toggle("is-active", !poz);
+      el.themeBtnLf22.setAttribute("aria-pressed", !poz ? "true" : "false");
+      el.themeBtnPoz.classList.toggle("is-active", poz);
+      el.themeBtnPoz.setAttribute("aria-pressed", poz ? "true" : "false");
+    }
+
+    refreshSimonThemeUI();
+    refreshMemoryCardsTheme();
+    redrawScratchOverlayOnThemeChange();
+
+    if (!skipAudioSwap) {
+      switchBackgroundMusicForTheme();
+    }
   }
 
   function init() {
@@ -2105,6 +2431,7 @@
     setupIntroMedia();
 
     bindEvents();
+    applyTheme(currentTheme, true);
     initBackgroundMusic();
     initSnowfall();
     updateArchiveBadge();
