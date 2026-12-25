@@ -106,13 +106,13 @@ window.TREASURE_CONFIG = {
       title: "Enigma 4: Aguzza la vista",
       instruction: "A che oggetto appartine questo dettaglio? Scrivi la risposta per allargare l'inquadratura.",
       hint: "Ozzy l'ha indovinato subito...",
-      clueCaption: "🎁 Esatto! 🎁"
+      clueCaption: "✔️ Esatto! ✔️"
     },
 
     stage5_scratch: {
       title: "Quindi dove devi cercare quando torni a casa?",
       instruction: "Gratta per essere sicura",
-      finalTitle: "Buon Natale Morini!! 😘 ♥️ 🎄",
+      finalTitle: "Buon Compleanno di Gesù!! 😘 ♥️ ",
       finalMessage: "Io e Ozzy ti vogliamo bene e siamo curiosi di vedere la tua faccia quando lo scarterai 😁"
     }
   }
